@@ -146,6 +146,8 @@
     function listenForCalls() {
       callRef = db.ref("chamadaSenha");
       callRef.on("value", snapshot => {
+        const isFirstSnapshot = firstCallSnapshot;
+        firstCallSnapshot = false;
         const call = snapshot.val();
         if (!call) {
           status.textContent = "Aguardando a primeira chamada.";
@@ -153,13 +155,12 @@
         }
         updateCall(call);
         status.textContent = "Painel conectado.";
-        if (!firstCallSnapshot) {
+        if (!isFirstSnapshot) {
           document.getElementById("current").classList.remove("flash");
           void document.getElementById("current").offsetWidth;
           document.getElementById("current").classList.add("flash");
           speakCall(call);
         }
-        firstCallSnapshot = false;
       }, () => {
         status.textContent = "Sem acesso ao banco. Confira as regras do Realtime Database.";
       });
