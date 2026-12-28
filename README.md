@@ -3,33 +3,44 @@
 Painel web de chamadas de senha:
 
 - `index.html`: tela pública do painel, com chamada por voz e histórico.
-- `guiche.html`: tela de operação para chamar ou rechamar uma senha.
+- `guiche.html`: tela pública para chamar ou rechamar uma senha, sem login.
 
-As duas páginas usam o Realtime Database do projeto Firebase `painel-cionco` e mantêm os caminhos `chamadaSenha` e `historicoChamadas`.
+As páginas usam o Realtime Database do projeto Firebase `painel-cionco` nos caminhos `chamadaSenha` e `historicoChamadas`.
+
+## Atenção: acesso público
+
+O guichê não pede usuário nem senha: qualquer pessoa com o endereço pode enviar chamadas. O painel e o histórico também são legíveis publicamente. Não inclua nomes de pacientes, dados pessoais ou informações clínicas. As regras abaixo aceitam chamadas nos formatos esperados e impedem apagar ou alterar entradas antigas do histórico, mas alguém ainda pode enviar chamadas válidas repetidamente.
 
 ## Preparar o Firebase
 
-1. No Firebase Console, abra **Authentication → Sign-in method** e habilite **E-mail/senha**.
-2. Em **Authentication → Users**, crie as contas autorizadas para o painel e para os guichês. Não há cadastro público nas páginas.
-3. Configure e verifique os e-mails dessas contas.
-4. Em **Realtime Database → Regras**, use regras com uma lista explícita de e-mails autorizados. Substitua os dois valores de exemplo abaixo pelos e-mails reais antes de publicar:
+No Firebase Console, abra **Realtime Database → Regras** e substitua as regras pelas abaixo:
 
-   ```json
-   {
-     "rules": {
-       ".read": "auth != null && (auth.token.email === 'EMAIL_DO_PAINEL' || auth.token.email === 'EMAIL_DO_GUICHE')",
-       ".write": "auth != null && auth.token.email === 'EMAIL_DO_GUICHE'"
-     }
-   }
-   ```
+```json
+{
+  "rules": {
+    "chamadaSenha": {
+      ".read": true,
+      ".write": "newData.exists()",
+      ".validate": "newData.hasChildren(['senha', 'tipo', 'guiche', 'repetir', 'ts']) && newData.child('senha').isString() && newData.child('senha').val().matches(/^[0-9]{1,8}$/) && newData.child('tipo').isString() && (newData.child('tipo').val() === 'Agendar' || newData.child('tipo').val() === 'Agendados' || newData.child('tipo').val() === 'Preferencial') && newData.child('guiche').isString() && newData.child('guiche').val().length > 0 && newData.child('guiche').val().length <= 20 && newData.child('repetir').isBoolean() && newData.child('ts').isNumber()"
+    },
+    "historicoChamadas": {
+      ".read": true,
+      "$id": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['senha', 'tipo', 'guiche', 'repetir', 'ts']) && newData.child('senha').isString() && newData.child('senha').val().matches(/^[0-9]{1,8}$/) && newData.child('tipo').isString() && (newData.child('tipo').val() === 'Agendar' || newData.child('tipo').val() === 'Agendados' || newData.child('tipo').val() === 'Preferencial') && newData.child('guiche').isString() && newData.child('guiche').val().length > 0 && newData.child('guiche').val().length <= 20 && newData.child('repetir').isBoolean() && newData.child('ts').isNumber()"
+      }
+    }
+  }
+}
+```
 
-   O e-mail do painel só pode ler; o e-mail do guichê pode ler e chamar senhas. Para mais operadores, crie as contas no Console e adicione cada e-mail às regras de leitura e gravação. Não use regras que liberem acesso a qualquer pessoa.
+Essas regras não autenticam nem identificam quem chamou. Se futuramente precisar restringir o guichê, será necessário adicionar autenticação ou um serviço seguro no servidor.
 
 ## Publicar na Vercel
 
 1. Importe este repositório na Vercel e mantenha as configurações padrão para um site estático.
 2. Após publicar, o endereço principal abre `index.html`.
 3. Para operar o guichê, abra `https://SEU-ENDERECO.vercel.app/guiche.html`.
-4. Os arquivos `logo-radiologia.png` e `logo-hcpa.png` são opcionais; coloque-os na raiz do repositório para exibi-los. O título do painel já está como **CIONCO**.
+4. Os logos `logo-radiologia.png` e `logo-hcpa.png` ficam na raiz do repositório; o título exibido é **CIONCO**.
 
-O Firebase Web config usado nas páginas identifica o projeto; a autorização dos dados é controlada pelo Authentication e pelas regras do Realtime Database acima.
+O Firebase Web config identifica o projeto; as permissões públicas são controladas pelas regras do Realtime Database acima.

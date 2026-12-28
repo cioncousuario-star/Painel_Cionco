@@ -17,18 +17,10 @@
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; background: var(--green); color: var(--yellow); font-family: Arial, Helvetica, sans-serif; }
     button, input { font: inherit; }
-    .login { width: min(92vw, 420px); margin: 10vh auto; padding: 2rem; background: #102b26; border: 2px solid var(--yellow); border-radius: 12px; }
-    .login h1 { margin-top: 0; }
-    .login label { display: block; margin: 1rem 0 .35rem; }
-    .login input { width: 100%; padding: .8rem; color: #111; background: white; border: 1px solid #aaa; border-radius: 6px; }
-    .login button, .logout { margin-top: 1rem; padding: .75rem 1rem; border: 0; border-radius: 6px; cursor: pointer; font-weight: 700; }
-    .login button { width: 100%; color: #111; background: var(--yellow); }
-    .error { min-height: 1.4em; color: #ffb3b3; }
     #painel { min-height: 100vh; display: flex; flex-direction: column; }
     .header { min-height: 100px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 2vw; border-bottom: 5px solid var(--yellow); }
     .logo { max-width: 20vw; width: auto; height: clamp(48px, 11vh, 120px); object-fit: contain; background: white; border-radius: 8px; }
     .title { flex: 1; text-align: center; font-size: clamp(1.5rem, 4vw, 4rem); font-weight: 900; letter-spacing: .12em; }
-    .logout { margin: 0; background: var(--black); color: var(--yellow); }
     .content { flex: 1; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); min-height: 0; }
     .current { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 55vh; border-right: 5px solid var(--yellow); text-align: center; }
     .type { width: 100%; padding: 1rem .5rem; background: var(--black); border-bottom: 4px solid var(--yellow); font-size: clamp(1.3rem, 3.2vw, 3rem); font-weight: 900; }
@@ -56,27 +48,14 @@
     }
   </style>
   <script src="https://www.gstatic.com/firebasejs/9.21.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.21.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.21.0/firebase-database-compat.js"></script>
 </head>
 <body>
-  <form id="login" class="login">
-    <h1>Painel Cionco</h1>
-    <p>Entre com a conta autorizada do painel.</p>
-    <label for="email">E-mail</label>
-    <input id="email" type="email" autocomplete="username" required>
-    <label for="password">Senha</label>
-    <input id="password" type="password" autocomplete="current-password" required>
-    <button type="submit">Entrar</button>
-    <div id="loginError" class="error" role="alert"></div>
-  </form>
-
-  <main id="painel" hidden>
+  <main id="painel">
     <header class="header">
       <img src="logo-radiologia.png" class="logo" alt="Logo Cionco" onerror="this.hidden=true">
       <div class="title">CIONCO</div>
       <img src="logo-hcpa.png" class="logo" alt="Logo HCPA" onerror="this.hidden=true">
-      <button id="logout" class="logout" type="button">Sair</button>
     </header>
     <div id="status" class="status" role="status">Conectando ao painel...</div>
     <section class="content">
@@ -108,44 +87,12 @@
       measurementId: "G-GPN63S5BW2"
     };
     firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
     const db = firebase.database();
-    const loginForm = document.getElementById("login");
-    const panel = document.getElementById("painel");
     const status = document.getElementById("status");
     let firstCallSnapshot = true;
-    let callRef = null;
-    let historyRef = null;
-
-    loginForm.addEventListener("submit", async event => {
-      event.preventDefault();
-      const error = document.getElementById("loginError");
-      error.textContent = "";
-      try {
-        await auth.signInWithEmailAndPassword(
-          document.getElementById("email").value.trim(),
-          document.getElementById("password").value
-        );
-      } catch (reason) {
-        error.textContent = "Não foi possível entrar. Confira o e-mail e a senha autorizados.";
-      }
-    });
-
-    document.getElementById("logout").addEventListener("click", () => auth.signOut());
-
-    auth.onAuthStateChanged(user => {
-      stopListening();
-      loginForm.hidden = Boolean(user);
-      panel.hidden = !user;
-      if (!user) return;
-      firstCallSnapshot = true;
-      listenForCalls();
-      listenForHistory();
-    });
 
     function listenForCalls() {
-      callRef = db.ref("chamadaSenha");
-      callRef.on("value", snapshot => {
+      db.ref("chamadaSenha").on("value", snapshot => {
         const isFirstSnapshot = firstCallSnapshot;
         firstCallSnapshot = false;
         const call = snapshot.val();
@@ -167,8 +114,7 @@
     }
 
     function listenForHistory() {
-      historyRef = db.ref("historicoChamadas").orderByKey().limitToLast(5);
-      historyRef.on("value", snapshot => {
+      db.ref("historicoChamadas").orderByKey().limitToLast(5).on("value", snapshot => {
         const calls = [];
         snapshot.forEach(child => calls.push(child.val()));
         renderHistory(calls.reverse());
@@ -177,12 +123,8 @@
       });
     }
 
-    function stopListening() {
-      if (callRef) callRef.off();
-      if (historyRef) historyRef.off();
-      callRef = null;
-      historyRef = null;
-    }
+    listenForCalls();
+    listenForHistory();
 
     function updateCall(call) {
       const kind = call.tipo || "";
