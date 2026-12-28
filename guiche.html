@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#25806d">
+  <title>Guichê - Cionco</title>
+  <style>
+    :root { color-scheme: dark; --green: #25806d; --yellow: #ffe900; --black: #000; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--green); color: var(--yellow); font-family: Arial, Helvetica, sans-serif; }
+    button, input, select { font: inherit; }
+    .login, .app { width: min(94vw, 760px); margin: 5vh auto; padding: clamp(1rem, 4vw, 2rem); background: #102b26; border: 2px solid var(--yellow); border-radius: 12px; }
+    .login { max-width: 420px; }
+    h1 { margin-top: 0; text-align: center; }
+    label { display: block; margin: 1rem 0 .35rem; font-weight: 700; }
+    input, select { width: 100%; padding: .8rem; color: #111; background: white; border: 1px solid #aaa; border-radius: 6px; }
+    button { padding: .85rem 1rem; border: 0; border-radius: 6px; cursor: pointer; font-weight: 800; }
+    .login button, .call { width: 100%; margin-top: 1rem; background: var(--yellow); color: #111; }
+    .again { width: 100%; margin-top: .65rem; background: #fff; color: #111; }
+    .logout { display: block; margin: 1rem auto 0; background: var(--black); color: var(--yellow); }
+    .error { min-height: 1.4em; color: #ffb3b3; }
+    .status { margin: 1rem 0; text-align: center; color: white; }
+    .last-call { margin-top: 1.5rem; padding: 1rem; background: #071613; border-radius: 8px; text-align: center; }
+    .last-call strong { display: block; margin-top: .4rem; font-size: clamp(2rem, 10vw, 4rem); }
+    .history { margin-top: 1.5rem; }
+    .history-row { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; border-bottom: 1px solid #ffe90066; color: white; }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/9.21.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.21.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.21.0/firebase-database-compat.js"></script>
+</head>
+<body>
+  <form id="login" class="login">
+    <h1>Guichê Cionco</h1>
+    <p>Entre com a conta autorizada para chamar senhas.</p>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password">Senha</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Entrar</button>
+    <div id="loginError" class="error" role="alert"></div>
+  </form>
+
+  <main id="app" class="app" hidden>
+    <h1>Controle do Guichê</h1>
+    <p class="status">Chame uma senha para exibi-la no painel principal.</p>
+    <form id="callForm">
+      <label for="counter">Identificação do guichê</label>
+      <input id="counter" type="text" maxlength="20" placeholder="Ex.: 1 ou V-1" required>
+      <label for="kind">Tipo de atendimento</label>
+      <select id="kind" required>
+        <option value="Agendar">Exames para agendar</option>
+        <option value="Agendados">Realizar exames</option>
+        <option value="Preferencial">Preferencial</option>
+      </select>
+      <label for="ticket">Número da senha</label>
+      <input id="ticket" type="text" inputmode="numeric" pattern="[0-9]{1,8}" maxlength="8" placeholder="Ex.: 123" required>
+      <button class="call" type="submit">Chamar senha</button>
+    </form>
+    <button id="repeat" class="again" type="button" disabled>Rechamar última senha</button>
+    <div id="status" class="status" role="status">Conectando...</div>
+    <section class="last-call" aria-live="polite">
+      Última senha chamada
+      <strong id="lastCall">---</strong>
+      <span id="lastDetails">Nenhuma chamada nesta sessão.</span>
+    </section>
+    <section class="history">
+      <h2>Chamadas recentes</h2>
+      <div id="historyList"></div>
+    </section>
+    <button id="logout" class="logout" type="button">Sair</button>
+  </main>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-D6KA5q9yWvZ3jvfmDGHhcCzQHE6_fsI",
+      authDomain: "painel-cionco.firebaseapp.com",
+      databaseURL: "https://painel-cionco-default-rtdb.firebaseio.com",
+      projectId: "painel-cionco",
+      storageBucket: "painel-cionco.firebasestorage.app",
+      messagingSenderId: "122538497975",
+      appId: "1:122538497975:web:0d468114197a58c9b13a32",
+      measurementId: "G-GPN63S5BW2"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+    const loginForm = document.getElementById("login");
+    const app = document.getElementById("app");
+    const status = document.getElementById("status");
+    const repeatButton = document.getElementById("repeat");
+    let lastCall = null;
+    let callRef = null;
+    let historyRef = null;
+
+    loginForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const error = document.getElementById("loginError");
+      error.textContent = "";
+      try {
+        await auth.signInWithEmailAndPassword(
+          document.getElementById("email").value.trim(),
+          document.getElementById("password").value
+        );
+      } catch (reason) {
+        error.textContent = "Não foi possível entrar. Confira o e-mail e a senha autorizados.";
+      }
+    });
+
+    document.getElementById("logout").addEventListener("click", () => auth.signOut());
+    repeatButton.addEventListener("click", repeatLastCall);
+
+    auth.onAuthStateChanged(user => {
+      stopListening();
+      loginForm.hidden = Boolean(user);
+      app.hidden = !user;
+      if (!user) return;
+      watchCurrentCall();
+      watchHistory();
+    });
+
+    document.getElementById("callForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const ticket = document.getElementById("ticket").value.trim();
+      const counter = document.getElementById("counter").value.trim();
+      const kind = document.getElementById("kind").value;
+      if (!/^[0-9]{1,8}$/.test(ticket) || !counter) {
+        status.textContent = "Informe um número de senha e um guichê válidos.";
+        return;
+      }
+      const call = { senha: ticket, tipo: kind, guiche: counter, repetir: false, ts: Date.now() };
+      const historyKey = db.ref("historicoChamadas").push().key;
+      try {
+        await db.ref().update({
+          chamadaSenha: call,
+          [`historicoChamadas/${historyKey}`]: call
+        });
+        lastCall = call;
+        showLastCall(call);
+        status.textContent = `Senha ${ticket} chamada no guichê ${counter}.`;
+      } catch (reason) {
+        status.textContent = "A chamada não foi salva. Confira sua autorização no Firebase e tente novamente.";
+      }
+    });
+
+    function watchCurrentCall() {
+      callRef = db.ref("chamadaSenha");
+      callRef.on("value", snapshot => {
+        lastCall = snapshot.val();
+        repeatButton.disabled = !lastCall;
+        if (lastCall) showLastCall(lastCall);
+        status.textContent = "Conectado ao banco de chamadas.";
+      }, () => {
+        status.textContent = "Sem acesso ao banco. Confira as regras do Realtime Database.";
+      });
+    }
+
+    function watchHistory() {
+      historyRef = db.ref("historicoChamadas").orderByKey().limitToLast(5);
+      historyRef.on("value", snapshot => {
+        const list = document.getElementById("historyList");
+        list.replaceChildren();
+        const calls = [];
+        snapshot.forEach(child => calls.push(child.val()));
+        calls.reverse().forEach(call => {
+          if (!call) return;
+          const row = document.createElement("div");
+          row.className = "history-row";
+          const left = document.createElement("span");
+          left.textContent = `${call.tipo || "Senha"} ${call.senha || ""}`;
+          const right = document.createElement("span");
+          right.textContent = `Guichê ${call.guiche || "--"}`;
+          row.append(left, right);
+          list.appendChild(row);
+        });
+      }, () => {
+        status.textContent = "Não foi possível carregar o histórico.";
+      });
+    }
+
+    function stopListening() {
+      if (callRef) callRef.off();
+      if (historyRef) historyRef.off();
+      callRef = null;
+      historyRef = null;
+    }
+
+    function repeatLastCall() {
+      if (!lastCall) return;
+      const repeated = { ...lastCall, repetir: true, ts: Date.now() };
+      db.ref("chamadaSenha").set(repeated).then(() => {
+        lastCall = repeated;
+        showLastCall(repeated);
+        status.textContent = `Senha ${repeated.senha} rechamada no guichê ${repeated.guiche}.`;
+      }).catch(() => {
+        status.textContent = "Não foi possível rechamar. Confira sua autorização no Firebase.";
+      });
+    }
+
+    function showLastCall(call) {
+      document.getElementById("lastCall").textContent = call.senha || "---";
+      document.getElementById("lastDetails").textContent =
+        `${call.tipo || "Senha"} - Guichê ${call.guiche || "--"}`;
+    }
+  </script>
+</body>
+</html>

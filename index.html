@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#25806d">
+  <title>Painel de Senhas - Cionco</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --green: #25806d;
+      --yellow: #ffe900;
+      --black: #000;
+      --red: #d70000;
+      --blue: #1685e8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--green); color: var(--yellow); font-family: Arial, Helvetica, sans-serif; }
+    button, input { font: inherit; }
+    .login { width: min(92vw, 420px); margin: 10vh auto; padding: 2rem; background: #102b26; border: 2px solid var(--yellow); border-radius: 12px; }
+    .login h1 { margin-top: 0; }
+    .login label { display: block; margin: 1rem 0 .35rem; }
+    .login input { width: 100%; padding: .8rem; color: #111; background: white; border: 1px solid #aaa; border-radius: 6px; }
+    .login button, .logout { margin-top: 1rem; padding: .75rem 1rem; border: 0; border-radius: 6px; cursor: pointer; font-weight: 700; }
+    .login button { width: 100%; color: #111; background: var(--yellow); }
+    .error { min-height: 1.4em; color: #ffb3b3; }
+    #painel { min-height: 100vh; display: flex; flex-direction: column; }
+    .header { min-height: 100px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 2vw; border-bottom: 5px solid var(--yellow); }
+    .logo { max-width: 20vw; width: auto; height: clamp(48px, 11vh, 120px); object-fit: contain; background: white; border-radius: 8px; }
+    .title { flex: 1; text-align: center; font-size: clamp(1.5rem, 4vw, 4rem); font-weight: 900; letter-spacing: .12em; }
+    .logout { margin: 0; background: var(--black); color: var(--yellow); }
+    .content { flex: 1; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); min-height: 0; }
+    .current { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 55vh; border-right: 5px solid var(--yellow); text-align: center; }
+    .type { width: 100%; padding: 1rem .5rem; background: var(--black); border-bottom: 4px solid var(--yellow); font-size: clamp(1.3rem, 3.2vw, 3rem); font-weight: 900; }
+    .type.agendar, .number.agendar { color: var(--red); }
+    .type.agendados, .number.agendados { color: var(--blue); }
+    .type.preferencial, .number.preferencial { color: var(--yellow); }
+    .label { margin: 4vh 0 1vh; font-size: clamp(2rem, 6vw, 6rem); font-weight: 900; }
+    .number { font-size: clamp(7rem, 24vw, 22rem); line-height: .95; font-weight: 900; letter-spacing: .06em; overflow-wrap: anywhere; }
+    .history { padding: 1rem; }
+    .history h2 { margin: .2rem 0 1rem; padding-bottom: .7rem; border-bottom: 2px solid var(--yellow); text-align: center; }
+    .history-row { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; align-items: center; padding: .8rem .2rem; border-bottom: 1px solid #ffe90066; text-align: center; }
+    .history-ticket, .history-counter { font-size: clamp(1.25rem, 2.4vw, 2.2rem); font-weight: 900; overflow-wrap: anywhere; }
+    .history-kind { margin-top: .2rem; color: white; font-size: .9rem; }
+    .footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 72px; padding: .75rem 4vw; background: var(--black); border-top: 5px solid var(--yellow); font-size: clamp(1rem, 2.3vw, 2rem); font-weight: 900; }
+    .status { padding: .35rem 1rem; text-align: center; color: white; font-size: .95rem; }
+    .flash { animation: flash .65s alternate 7; }
+    @keyframes flash { to { background: #ed8500; } }
+    @media (max-width: 700px) {
+      .header { min-height: 76px; }
+      .content { grid-template-columns: 1fr; }
+      .current { min-height: 52vh; border-right: 0; border-bottom: 4px solid var(--yellow); }
+      .history { padding: .65rem; }
+      .history-row { padding: .45rem .1rem; }
+      .footer { min-height: 58px; }
+    }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/9.21.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.21.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.21.0/firebase-database-compat.js"></script>
+</head>
+<body>
+  <form id="login" class="login">
+    <h1>Painel Cionco</h1>
+    <p>Entre com a conta autorizada do painel.</p>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password">Senha</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Entrar</button>
+    <div id="loginError" class="error" role="alert"></div>
+  </form>
+
+  <main id="painel" hidden>
+    <header class="header">
+      <img src="logo-radiologia.png" class="logo" alt="Logo Cionco" onerror="this.hidden=true">
+      <div class="title">CIONCO</div>
+      <img src="logo-hcpa.png" class="logo" alt="Logo HCPA" onerror="this.hidden=true">
+      <button id="logout" class="logout" type="button">Sair</button>
+    </header>
+    <div id="status" class="status" role="status">Conectando ao painel...</div>
+    <section class="content">
+      <div id="current" class="current">
+        <div id="type" class="type">AGUARDANDO CHAMADA</div>
+        <div class="label">SENHA</div>
+        <div id="number" class="number">---</div>
+      </div>
+      <aside class="history">
+        <h2>CHAMADAS ANTERIORES</h2>
+        <div id="historyList"></div>
+      </aside>
+    </section>
+    <footer class="footer">
+      <div id="counter">Guichê --</div>
+      <div>AGUARDE A CHAMADA</div>
+    </footer>
+  </main>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-D6KA5q9yWvZ3jvfmDGHhcCzQHE6_fsI",
+      authDomain: "painel-cionco.firebaseapp.com",
+      databaseURL: "https://painel-cionco-default-rtdb.firebaseio.com",
+      projectId: "painel-cionco",
+      storageBucket: "painel-cionco.firebasestorage.app",
+      messagingSenderId: "122538497975",
+      appId: "1:122538497975:web:0d468114197a58c9b13a32",
+      measurementId: "G-GPN63S5BW2"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+    const loginForm = document.getElementById("login");
+    const panel = document.getElementById("painel");
+    const status = document.getElementById("status");
+    let firstCallSnapshot = true;
+    let callRef = null;
+    let historyRef = null;
+
+    loginForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const error = document.getElementById("loginError");
+      error.textContent = "";
+      try {
+        await auth.signInWithEmailAndPassword(
+          document.getElementById("email").value.trim(),
+          document.getElementById("password").value
+        );
+      } catch (reason) {
+        error.textContent = "Não foi possível entrar. Confira o e-mail e a senha autorizados.";
+      }
+    });
+
+    document.getElementById("logout").addEventListener("click", () => auth.signOut());
+
+    auth.onAuthStateChanged(user => {
+      stopListening();
+      loginForm.hidden = Boolean(user);
+      panel.hidden = !user;
+      if (!user) return;
+      firstCallSnapshot = true;
+      listenForCalls();
+      listenForHistory();
+    });
+
+    function listenForCalls() {
+      callRef = db.ref("chamadaSenha");
+      callRef.on("value", snapshot => {
+        const call = snapshot.val();
+        if (!call) {
+          status.textContent = "Aguardando a primeira chamada.";
+          return;
+        }
+        updateCall(call);
+        status.textContent = "Painel conectado.";
+        if (!firstCallSnapshot) {
+          document.getElementById("current").classList.remove("flash");
+          void document.getElementById("current").offsetWidth;
+          document.getElementById("current").classList.add("flash");
+          speakCall(call);
+        }
+        firstCallSnapshot = false;
+      }, () => {
+        status.textContent = "Sem acesso ao banco. Confira as regras do Realtime Database.";
+      });
+    }
+
+    function listenForHistory() {
+      historyRef = db.ref("historicoChamadas").orderByKey().limitToLast(5);
+      historyRef.on("value", snapshot => {
+        const calls = [];
+        snapshot.forEach(child => calls.push(child.val()));
+        renderHistory(calls.reverse());
+      }, () => {
+        status.textContent = "Não foi possível carregar o histórico.";
+      });
+    }
+
+    function stopListening() {
+      if (callRef) callRef.off();
+      if (historyRef) historyRef.off();
+      callRef = null;
+      historyRef = null;
+    }
+
+    function updateCall(call) {
+      const kind = call.tipo || "";
+      const type = document.getElementById("type");
+      const number = document.getElementById("number");
+      type.className = "type";
+      number.className = "number";
+      if (kind === "Agendar") {
+        type.textContent = "EXAMES PARA AGENDAR";
+        type.classList.add("agendar");
+        number.classList.add("agendar");
+      } else if (kind === "Agendados") {
+        type.textContent = "REALIZAR EXAMES";
+        type.classList.add("agendados");
+        number.classList.add("agendados");
+      } else if (kind === "Preferencial") {
+        type.textContent = "PREFERENCIAL";
+        type.classList.add("preferencial");
+        number.classList.add("preferencial");
+      } else {
+        type.textContent = "CHAMADA";
+      }
+      number.textContent = call.senha || "---";
+      document.getElementById("counter").textContent = `Guichê ${call.guiche || "--"}`;
+    }
+
+    function renderHistory(calls) {
+      const list = document.getElementById("historyList");
+      list.replaceChildren();
+      calls.forEach(call => {
+        if (!call) return;
+        const row = document.createElement("div");
+        row.className = "history-row";
+        const ticket = document.createElement("div");
+        ticket.className = "history-ticket";
+        ticket.textContent = call.senha || "---";
+        if (call.tipo) {
+          const kind = document.createElement("div");
+          kind.className = "history-kind";
+          kind.textContent = call.tipo;
+          ticket.appendChild(kind);
+        }
+        const counter = document.createElement("div");
+        counter.className = "history-counter";
+        counter.textContent = `Guichê ${call.guiche || "--"}`;
+        row.append(ticket, counter);
+        list.appendChild(row);
+      });
+    }
+
+    function speakCall(call) {
+      if (!("speechSynthesis" in window)) return;
+      const descriptions = {
+        Agendar: "Exames para agendar",
+        Agendados: "Realizar exames",
+        Preferencial: "Preferencial"
+      };
+      const text = `${descriptions[call.tipo] || "Senha"} ${call.senha}, guichê ${call.guiche}`;
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+      }
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "pt-BR";
+      utterance.rate = 1;
+      window.speechSynthesis.speak(utterance);
+    }
+  </script>
+</body>
+</html>
