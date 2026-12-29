@@ -3,11 +3,11 @@ V-1
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Guichê Cionco - Painel de Senhas</title>
+  <title>Guichê - Painel de Senhas</title>
   <style>
     :root {
-      --verde-cionco: #276e5b;
-      --amarelo-cionco: #ffe900;
+      --verde-hcpa: #276e5b;
+      --amarelo-hcpa: #ffe900;
       --preto: #000;
       --tom-agendar: #d70000;
       --tom-realizar: #0074d9;
@@ -15,8 +15,8 @@ V-1
     }
 
     body {
-      background: var(--verde-cionco);
-      color: var(--amarelo-cionco);
+      background: var(--verde-hcpa);
+      color: var(--amarelo-hcpa);
       font-family: Arial, Helvetica, sans-serif;
       display: flex;
       justify-content: center;
@@ -36,7 +36,7 @@ V-1
     }
     .titulo {
       font-size: 2.2em;
-      color: var(--amarelo-cionco);
+      color: var(--amarelo-hcpa);
       margin-bottom: 18px;
       font-weight: bold;
       letter-spacing: 1px;
@@ -51,7 +51,7 @@ V-1
       box-sizing: border-box;
     }
     .botao {
-      background: var(--amarelo-cionco);
+      background: var(--amarelo-hcpa);
       color: var(--preto);
       border: none;
       border-radius: 8px;
@@ -77,7 +77,7 @@ V-1
     .realizar-btn:hover { filter: brightness(0.9); }
 
     .preferencial-btn {
-      background: var(--amarelo-cionco);
+      background: var(--amarelo-hcpa);
       color: var(--preto);
     }
     .preferencial-btn:hover { filter: brightness(0.95); }
@@ -86,8 +86,8 @@ V-1
 
     .admin-btn {
       margin-top: 24px;
-      background: var(--verde-cionco);
-      color: var(--amarelo-cionco);
+      background: var(--verde-hcpa);
+      color: var(--amarelo-hcpa);
       font-weight: bold;
       border-radius: 8px;
       padding: 8px 22px;
@@ -132,7 +132,7 @@ V-1
     .lista-chamadas .tipo { font-size: 0.9em; opacity: 0.85; color: #ffe900cc; }
     .lista-chamadas .guiche { font-weight: bold; color: #fffbe5; }
 
-    .tipo.preferencial-type { color: #000; background: var(--amarelo-cionco); padding: 2px 6px; border-radius: 6px; font-weight:bold; display:inline-block; margin-top:4px; }
+    .tipo.preferencial-type { color: #000; background: var(--amarelo-hcpa); padding: 2px 6px; border-radius: 6px; font-weight:bold; display:inline-block; margin-top:4px; }
 
     .admin-area {
       background: #222;
@@ -254,9 +254,9 @@ V-1
   </div>
 
   <script>
-    const senhaCorreta = "cionco";
+    const senhaCorreta = "radiologia2025";
     const usuarioAdmin = "vtcosta";
-    const senhaAdmin = "admcionco";
+    const senhaAdmin = "admtoledo";
 
     let usuariosAutorizados = [];
     let usuarioLogado = null;
@@ -264,14 +264,14 @@ V-1
     let anoSelecionado = new Date().getFullYear();
 
     const firebaseConfig = {
-      apiKey: "AIzaSyA-D6KA5q9yWvZ3jvfmDGHhcCzQHE6_fsI",
-      authDomain: "painel-cionco.firebaseapp.com",
-      databaseURL: "https://painel-cionco-default-rtdb.firebaseio.com",
-      projectId: "painel-cionco",
-      storageBucket: "painel-cionco.firebasestorage.app",
-      messagingSenderId: "122538497975",
-      appId: "1:122538497975:web:0d468114197a58c9b13a32",
-      measurementId: "G-GPN63S5BW2"
+      apiKey: "AIzaSyAsuP9gO2sBOmzBet2b7ijljMgTsXo29lE",
+      authDomain: "painel-senhas-hcpa.firebaseapp.com",
+      databaseURL: "https://painel-senhas-hcpa-default-rtdb.firebaseio.com",
+      projectId: "painel-senhas-hcpa",
+      storageBucket: "painel-senhas-hcpa.firebasestorage.app",
+      messagingSenderId: "164117661743",
+      appId: "1:164117661743:web:c82a42d485af05ecd71eda",
+      measurementId: "G-92XCSNDE54"
     };
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
