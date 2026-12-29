@@ -1,195 +1,249 @@
-<!doctype html>
+V-7.7
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#25806d">
-  <title>Painel de Senhas - Cionco</title>
+  <meta charset="UTF-8">
+  <title>Painel de Senhas - Radiologia HCPA</title>
   <style>
-    :root {
-      color-scheme: dark;
-      --green: #25806d;
-      --yellow: #ffe900;
-      --black: #000;
-      --red: #d70000;
-      --blue: #1685e8;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: var(--green); color: var(--yellow); font-family: Arial, Helvetica, sans-serif; }
-    button, input { font: inherit; }
-    #painel { min-height: 100vh; display: flex; flex-direction: column; }
-    .header { min-height: 100px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 2vw; border-bottom: 5px solid var(--yellow); }
-    .logo { max-width: 20vw; width: auto; height: clamp(48px, 11vh, 120px); object-fit: contain; background: white; border-radius: 8px; }
-    .title { flex: 1; text-align: center; font-size: clamp(1.5rem, 4vw, 4rem); font-weight: 900; letter-spacing: .12em; }
-    .content { flex: 1; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); min-height: 0; }
-    .current { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 55vh; border-right: 5px solid var(--yellow); text-align: center; }
-    .type { width: 100%; padding: 1rem .5rem; background: var(--black); border-bottom: 4px solid var(--yellow); font-size: clamp(1.3rem, 3.2vw, 3rem); font-weight: 900; }
-    .type.agendar, .number.agendar { color: var(--red); }
-    .type.agendados, .number.agendados { color: var(--blue); }
-    .type.preferencial, .number.preferencial { color: var(--yellow); }
-    .label { margin: 4vh 0 1vh; font-size: clamp(2rem, 6vw, 6rem); font-weight: 900; }
-    .number { font-size: clamp(7rem, 24vw, 22rem); line-height: .95; font-weight: 900; letter-spacing: .06em; overflow-wrap: anywhere; }
-    .history { padding: 1rem; }
-    .history h2 { margin: .2rem 0 1rem; padding-bottom: .7rem; border-bottom: 2px solid var(--yellow); text-align: center; }
-    .history-row { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; align-items: center; padding: .8rem .2rem; border-bottom: 1px solid #ffe90066; text-align: center; }
-    .history-ticket, .history-counter { font-size: clamp(1.25rem, 2.4vw, 2.2rem); font-weight: 900; overflow-wrap: anywhere; }
-    .history-kind { margin-top: .2rem; color: white; font-size: .9rem; }
-    .footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 72px; padding: .75rem 4vw; background: var(--black); border-top: 5px solid var(--yellow); font-size: clamp(1rem, 2.3vw, 2rem); font-weight: 900; }
-    .status { padding: .35rem 1rem; text-align: center; color: white; font-size: .95rem; }
-    .flash { animation: flash .65s alternate 7; }
-    @keyframes flash { to { background: #ed8500; } }
-    @media (max-width: 700px) {
-      .header { min-height: 76px; }
-      .content { grid-template-columns: 1fr; }
-      .current { min-height: 52vh; border-right: 0; border-bottom: 4px solid var(--yellow); }
-      .history { padding: .65rem; }
-      .history-row { padding: .45rem .1rem; }
-      .footer { min-height: 58px; }
+    :root { --verde-hcpa: #25806D; --amarelo-hcpa: #ffe900; --preto: #000; --azul-agendar: #d70000; --vermelho-agendados: #0074d9; --shadow: 0.05em 0.05em 0 var(--preto); }
+    html, body { background: var(--verde-hcpa); min-height: 100vh; min-width: 100vw; margin: 0; padding: 0; font-family: Arial Black, Arial, Helvetica, sans-serif; width: 100vw; height: 100vh; overflow: hidden;}
+    #painel-main { width: 100vw; height: 100vh; display: flex; flex-direction: column;}
+    .header { width: 100vw; display: flex; align-items: center; justify-content: space-between; padding: 0 2vw; height: clamp(90px, 16vh, 200px); box-sizing: border-box; background: var(--verde-hcpa); border-bottom: 0.5vw solid var(--amarelo-hcpa);}
+    .logo { height: clamp(60px, 13vh, 150px); width: auto; background: #fff; border-radius: 12px; object-fit: contain; margin-right: 2vw;}
+    .logo-hcpa { height: clamp(50px, 12vh, 130px); width: auto; background: var(--verde-hcpa); border-radius: 24px; object-fit: contain; margin-left: 2vw;}
+    .titulo { flex: 1; text-align: center; font-size: clamp(4.6rem, 5.2vh, 6vw); font-weight: bold; color: var(--amarelo-hcpa); letter-spacing: 0.15em; text-shadow: var(--shadow); margin: 0 2vw; line-height: 1; word-break: keep-all;}
+    .painel { flex: 1; display: flex; flex-direction: row; width: 100vw; min-height: 0; height: 1px;}
+    .esquerda { width: 63vw; min-width: 320px; display: flex; flex-direction: column; align-items: stretch; box-sizing: border-box; border-right: 0.5vw solid var(--amarelo-hcpa); position: relative; background: var(--verde-hcpa);}
+    .tipo-exame-bar { width: 100%; background: var(--preto); color: var(--amarelo-hcpa); font-size: clamp(1.5rem, 5.3vh, 6vw); font-weight: bold; text-align: center; letter-spacing: 0.08em; padding: 2.3vh 0 1.1vh 0; border-bottom: 0.5vw solid var(--amarelo-hcpa); text-shadow: var(--shadow); margin: 0; line-height: 1.1; white-space: nowrap;}
+    .tipo-exame-bar.azul { color: var(--azul-agendar); }
+    .tipo-exame-bar.vermelho { color: var(--vermelho-agendados); }
+    .tipo-exame-bar.preferencial { color: var(--amarelo-hcpa); }
+
+    .senha-area { width: 100%; background: var(--verde-hcpa); display: flex; flex-direction: column; align-items: center; padding: 5.5vh 0 0 0; flex: 1; min-height: 190vh; justify-content: flex-start;}
+    .senha-label { font-size: clamp(5.2rem, 8.3vh, 12vw); color: var(--amarelo-hcpa); font-weight: bold; margin: 1.6vh 0 1.2vh 0; text-shadow: var(--shadow); text-align: center; line-height: 1; letter-spacing: 0.09em;}
+    .senha-numero { font-size: clamp(18.2rem, 18.5vh, 20vw); font-weight: bold; color: var(--amarelo-hcpa); letter-spacing: 0.19em; text-shadow: var(--shadow); margin: 0.1vh 0 1vh 0; text-align: center; transition: color 0.2s; line-height: 1; word-break: keep-all;}
+    .senha-numero.azul { color: var(--azul-agendar); }
+    .senha-numero.vermelho { color: var(--vermelho-agendados); }
+    .senha-numero.preferencial { color: var(--amarelo-hcpa); }
+
+    .direita { flex: 1; width: 37vw; min-width: 250px; height: 100%; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; box-sizing: border-box; position: relative; background: var(--verde-hcpa); padding: 0.8vw 1.2vw;}
+    /* HISTÓRICO - ajustado para responsividade, cabeçalhos em duas linhas e números centralizados */
+    .historico-header { display: flex; flex-direction: row; justify-content: space-between; align-items: center; background: var(--verde-hcpa); color: var(--amarelo-hcpa); font-weight: bold; text-align: center; border-bottom: 2px solid var(--amarelo-hcpa); padding: 1.2vh 0 1.2vh 0; margin: 0 0.2vw; text-shadow: var(--shadow); white-space: normal; gap: 0.5vw;}
+    .historico-header > div { flex: 1; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+    .historico-header .header-line { display:block; line-height:1; text-align:center; }
+    .historico-header .header-line:first-child { font-size: clamp(1.1rem, 3.2vh, 1.8vw); }
+    .historico-header .header-line:last-child { font-size: clamp(1rem, 2.4vh, 1.4vw); }
+    .historico-lista { width: 100%; min-height: 25vh; background: var(--verde-hcpa); color: var(--amarelo-hcpa); font-size: clamp(1rem, 3.2vh, 1.6vw); text-align: center; padding: 0; margin: 0 0.2vw; list-style: none; overflow: hidden;}
+    /* grid com 2 colunas garantido centralização em ambos os lados */
+    .historico-lista li { display: grid; grid-template-columns: 1fr 1fr; align-items: center; justify-items: center; padding: 1.1vh 1.6vw; border-bottom: 1px solid #ffe90055; font-size: clamp(1.05rem, 2.8vh, 1.8vw); background: var(--verde-hcpa); color: var(--amarelo-hcpa); letter-spacing: 0.04em; }
+    .historico-lista li .senha { font-weight: 900; color: #ffe900; font-size: clamp(1.6rem, 4.2vh, 2.6vw); line-height: 1; }
+    .historico-lista li .guiche { opacity: 0.95; font-size: clamp(1.6rem, 4.2vh, 2.6vw); font-weight: 900; }
+    .historico-lista li .tipo { font-size: clamp(0.9rem, 2.2vh, 1.2vw); color: #ffffff; opacity: 0.95; margin-top: 0.3vh; font-weight: 800; }
+
+    .faixa-inferior { width: 100vw; position: fixed; left: 0; bottom: 0; z-index: 10;}
+    .faixa-inferior-top { width: 100vw; height: 0.5vw; background: var(--amarelo-hcpa); }
+    .faixa-inferior-centro { width: 100vw; display: flex; flex-direction: row; align-items: stretch; background: var(--preto); height: clamp(55px, 10.5vh, 130px); border-bottom: 0.3vw solid var(--amarelo-hcpa); }
+    .faixa-guiche { width: 63vw; min-width: 200px; max-width: 80vw; display: flex; align-items: center; justify-content: flex-start; color: #fff; font-size: clamp( 7rem, 7vh, 10vw); font-weight: bold; padding-left: 14vw; letter-spacing: 0.08em; height: 100%; background: none;}
+    .faixa-aguarde { width: 37vw; min-width: 100px; max-width: 37vw; display: flex; align-items: center; justify-content: center; color: var(--amarelo-hcpa); font-size: clamp( 2rem, 2.2vh, 4vw); font-weight: bold; letter-spacing: 0.11em; text-shadow: var(--shadow); height: 100%; background: none;}
+    .faixa-inferior-bottom { width: 100vw; height: 0.5vw; background: var(--amarelo-hcpa); }
+    .senha-area.piscando { animation: pisca-fundo 0.7s alternate 7; }
+    @keyframes pisca-fundo { 0%{background:#fff700;} 35%{background:#e38800;} 65%{background:#fff700;} 100%{background:#e38800;} }
+    .senha-numero.piscando-agendar { animation: pisca-numero-azul 0.7s alternate 7; }
+    @keyframes pisca-numero-azul { 0%{color:#d70000;}50%{color:#940303;}100%{color:#d70000;} }
+    .senha-numero.piscando-agendados { animation: pisca-numero-vermelho 0.7s alternate 7; }
+    @keyframes pisca-numero-vermelho { 0%{color:#0074d9;}50%{color:#0755db;}100%{color:#0074d9;} }
+
+    /* animação para Preferencial (amarelo) */
+    .senha-numero.piscando-preferencial { animation: pisca-numero-preferencial 0.7s alternate 7; }
+    @keyframes pisca-numero-preferencial { 0%{color: #ffd700;} 50%{color: #ffe900;} 100%{color: #ffd700;} }
+
+    /* grandes telas: aumentar proporção do histórico sem mexer no layout geral */
+    @media (min-width: 1600px) {
+      .historico-lista li { padding: 1.6vh 2.2vw; }
+      .historico-header .header-line:first-child { font-size: clamp(1.4rem, 3.8vh, 2.6vw); }
+      .historico-header .header-line:last-child { font-size: clamp(1.2rem, 3.2vh, 1.9vw); }
+      .historico-lista li .senha { font-size: clamp(2rem, 5.5vh, 3.4vw); }
+      .historico-lista li .guiche { font-size: clamp(2rem, 5.5vh, 3.4vw); }
     }
   </style>
   <script src="https://www.gstatic.com/firebasejs/9.21.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.21.0/firebase-database-compat.js"></script>
 </head>
 <body>
-  <main id="painel">
-    <header class="header">
-      <img src="logo-radiologia.png" class="logo" alt="Logo Cionco" onerror="this.hidden=true">
-      <div class="title">CIONCO</div>
-      <img src="logo-hcpa.png" class="logo" alt="Logo HCPA" onerror="this.hidden=true">
-    </header>
-    <div id="status" class="status" role="status">Conectando ao painel...</div>
-    <section class="content">
-      <div id="current" class="current">
-        <div id="type" class="type">AGUARDANDO CHAMADA</div>
-        <div class="label">SENHA</div>
-        <div id="number" class="number">---</div>
+  <div id="painel-main" style="visibility:visible;">
+    <div class="header">
+      <img src="logo-radiologia.png" class="logo" alt="Logo Radiologia">
+      <div class="titulo">SERVIÇO DE RADIOLOGIA</div>
+      <img src="logo-hcpa.png" class="logo-hcpa" alt="Logo HCPA">
+    </div>
+    <div class="painel">
+      <div class="esquerda">
+        <div id="tipoExame" class="tipo-exame-bar">---</div>
+        <div id="senhaArea" class="senha-area">
+          <div class="senha-label">SENHA</div>
+          <div id="senhaAtual" class="senha-numero">---</div>
+        </div>
       </div>
-      <aside class="history">
-        <h2>CHAMADAS ANTERIORES</h2>
-        <div id="historyList"></div>
-      </aside>
-    </section>
-    <footer class="footer">
-      <div id="counter">Guichê --</div>
-      <div>AGUARDE A CHAMADA</div>
-    </footer>
-  </main>
-
+      <div class="direita">
+        <div class="historico-header">
+          <div>
+            <span class="header-line">Senha</span>
+            <span class="header-line">Anterior</span>
+          </div>
+          <div>
+            <span class="header-line">Guichê</span>
+            <span class="header-line">Anterior</span>
+          </div>
+        </div>
+        <ul id="historicoLista" class="historico-lista"></ul>
+      </div>
+    </div>
+    <div class="faixa-inferior">
+      <div class="faixa-inferior-top"></div>
+      <div class="faixa-inferior-centro">
+        <div class="faixa-guiche" id="guicheFaixa">Guichê --</div>
+        <div class="faixa-aguarde">AGUARDE A CHAMADA</div>
+      </div>
+      <div class="faixa-inferior-bottom"></div>
+    </div>
+  </div>
   <script>
     const firebaseConfig = {
-      apiKey: "AIzaSyA-D6KA5q9yWvZ3jvfmDGHhcCzQHE6_fsI",
-      authDomain: "painel-cionco.firebaseapp.com",
-      databaseURL: "https://painel-cionco-default-rtdb.firebaseio.com",
-      projectId: "painel-cionco",
-      storageBucket: "painel-cionco.firebasestorage.app",
-      messagingSenderId: "122538497975",
-      appId: "1:122538497975:web:0d468114197a58c9b13a32",
-      measurementId: "G-GPN63S5BW2"
+      apiKey: "AIzaSyAsuP9gO2sBOmzBet2b7ijljMgTsXo29lE",
+      authDomain: "painel-senhas-hcpa.firebaseapp.com",
+      databaseURL: "https://painel-senhas-hcpa-default-rtdb.firebaseio.com",
+      projectId: "painel-senhas-hcpa",
+      storageBucket: "painel-senhas-hcpa.firebasestorage.app",
+      messagingSenderId: "164117661743",
+      appId: "1:164117661743:web:c82a42d485af05ecd71eda",
+      measurementId: "G-92XCSNDE54"
     };
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
-    const status = document.getElementById("status");
-    let firstCallSnapshot = true;
 
-    function listenForCalls() {
-      db.ref("chamadaSenha").on("value", snapshot => {
-        const isFirstSnapshot = firstCallSnapshot;
-        firstCallSnapshot = false;
-        const call = snapshot.val();
-        if (!call) {
-          status.textContent = "Aguardando a primeira chamada.";
-          return;
-        }
-        updateCall(call);
-        status.textContent = "Painel conectado.";
-        if (!isFirstSnapshot) {
-          document.getElementById("current").classList.remove("flash");
-          void document.getElementById("current").offsetWidth;
-          document.getElementById("current").classList.add("flash");
-          speakCall(call);
-        }
-      }, () => {
-        status.textContent = "Sem acesso ao banco. Confira as regras do Realtime Database.";
-      });
-    }
+    let ultimaSenha = "";
+    let ultimaTipo = "";
+    let ultimaRepetir = undefined;
+    let ultimaTs = undefined;
 
-    function listenForHistory() {
-      db.ref("historicoChamadas").orderByKey().limitToLast(5).on("value", snapshot => {
-        const calls = [];
-        snapshot.forEach(child => calls.push(child.val()));
-        renderHistory(calls.reverse());
-      }, () => {
-        status.textContent = "Não foi possível carregar o histórico.";
-      });
-    }
-
-    listenForCalls();
-    listenForHistory();
-
-    function updateCall(call) {
-      const kind = call.tipo || "";
-      const type = document.getElementById("type");
-      const number = document.getElementById("number");
-      type.className = "type";
-      number.className = "number";
-      if (kind === "Agendar") {
-        type.textContent = "EXAMES PARA AGENDAR";
-        type.classList.add("agendar");
-        number.classList.add("agendar");
-      } else if (kind === "Agendados") {
-        type.textContent = "REALIZAR EXAMES";
-        type.classList.add("agendados");
-        number.classList.add("agendados");
-      } else if (kind === "Preferencial") {
-        type.textContent = "PREFERENCIAL";
-        type.classList.add("preferencial");
-        number.classList.add("preferencial");
-      } else {
-        type.textContent = "CHAMADA";
+    db.ref("chamadaSenha").on("value", snapshot => {
+      const dados = snapshot.val();
+      if (!dados) return;
+      // Mudou senha, tipo ou foi rechamada? Pisca e fala!
+      let mudou = false;
+      if (
+        dados.senha !== ultimaSenha ||
+        dados.tipo !== ultimaTipo ||
+        dados.repetir !== ultimaRepetir ||
+        dados.ts !== ultimaTs
+      ) {
+        mudou = true;
+        piscarChamada(dados.tipo);
+        falarSenha(dados.tipo, dados.senha, dados.guiche);
+        ultimaSenha = dados.senha;
+        ultimaTipo = dados.tipo;
+        ultimaRepetir = dados.repetir;
+        ultimaTs = dados.ts;
       }
-      number.textContent = call.senha || "---";
-      document.getElementById("counter").textContent = `Guichê ${call.guiche || "--"}`;
+      atualizarPainel(dados.tipo, dados.senha, dados.guiche);
+    });
+
+    db.ref("historicoChamadas").on("value", snapshot => {
+      const lista = snapshot.val() || [];
+      atualizarHistorico(lista);
+    });
+
+    function atualizarPainel(tipo, senha, guiche) {
+      const tipoExameBar = document.getElementById('tipoExame');
+      tipoExameBar.classList.remove('azul', 'vermelho', 'preferencial');
+      if(tipo === "Agendar") {
+        tipoExameBar.textContent = "EXAMES PARA AGENDAR";
+        tipoExameBar.classList.add('azul');
+      } else if(tipo === "Agendados") {
+        tipoExameBar.textContent = "REALIZAR EXAMES";
+        tipoExameBar.classList.add('vermelho');
+      } else if (tipo === "Preferencial") {
+        tipoExameBar.textContent = "PREFERENCIAL";
+        tipoExameBar.classList.add('preferencial');
+      } else {
+        tipoExameBar.textContent = "---";
+      }
+      document.getElementById('senhaAtual').textContent = senha;
+      document.getElementById('guicheFaixa').textContent = `Guichê ${parseInt(guiche, 10)}`;
+      document.getElementById('senhaAtual').classList.remove('azul', 'vermelho', 'preferencial');
+      setCorNumero(tipo);
     }
 
-    function renderHistory(calls) {
-      const list = document.getElementById("historyList");
-      list.replaceChildren();
-      calls.forEach(call => {
-        if (!call) return;
-        const row = document.createElement("div");
-        row.className = "history-row";
-        const ticket = document.createElement("div");
-        ticket.className = "history-ticket";
-        ticket.textContent = call.senha || "---";
-        if (call.tipo) {
-          const kind = document.createElement("div");
-          kind.className = "history-kind";
-          kind.textContent = call.tipo;
-          ticket.appendChild(kind);
-        }
-        const counter = document.createElement("div");
-        counter.className = "history-counter";
-        counter.textContent = `Guichê ${call.guiche || "--"}`;
-        row.append(ticket, counter);
-        list.appendChild(row);
+    function atualizarHistorico(lista) {
+      const historico = document.getElementById('historicoLista');
+      historico.innerHTML = '';
+      // pegar últimas 5 entradas
+      let arr = Array.isArray(lista) ? lista.filter(Boolean) : Object.values(lista || {});
+      arr.slice(-5).reverse().forEach(item => {
+        const li = document.createElement('li');
+        const tipoLabel = item.tipo ? item.tipo : '';
+        // mostra senha, tipo (se tiver) e guichê
+        li.innerHTML = `<div class="senha">${item.senha}${tipoLabel ? `<div class="tipo">${tipoLabel}</div>` : ''}</div><div class="guiche">Guichê ${parseInt(item.guiche, 10)}</div>`;
+        historico.appendChild(li);
       });
     }
 
-    function speakCall(call) {
+    function piscarChamada(tipo) {
+      const senhaArea = document.getElementById('senhaArea');
+      const senhaNum = document.getElementById('senhaAtual');
+      senhaArea.classList.add('piscando');
+      senhaNum.classList.remove('vermelho', 'azul', 'preferencial', 'piscando-agendar', 'piscando-agendados', 'piscando-preferencial');
+      if (tipo === "Agendar") {
+        senhaNum.classList.add('piscando-agendar');
+      } else if (tipo === "Agendados") {
+        senhaNum.classList.add('piscando-agendados');
+      } else if (tipo === "Preferencial") {
+        senhaNum.classList.add('piscando-preferencial');
+      } else {
+        // padrão: pisca como agendados
+        senhaNum.classList.add('piscando-agendados');
+      }
+      setTimeout(() => {
+        senhaArea.classList.remove('piscando');
+        senhaNum.classList.remove('piscando-agendar', 'piscando-agendados', 'piscando-preferencial');
+        setCorNumero(tipo);
+      }, 4900);
+    }
+    function setCorNumero(tipo) {
+      const senhaNum = document.getElementById('senhaAtual');
+      senhaNum.classList.remove('azul', 'vermelho', 'preferencial');
+      if (tipo === "Agendar") {
+        senhaNum.classList.add('azul');
+      } else if (tipo === "Agendados") {
+        senhaNum.classList.add('vermelho');
+      } else if (tipo === "Preferencial") {
+        senhaNum.classList.add('preferencial');
+      }
+    }
+
+    // FALA EM VOZ ALTA AO CHAMAR SENHA!
+    function falarSenha(tipo, senha, guiche) {
       if (!("speechSynthesis" in window)) return;
-      const descriptions = {
-        Agendar: "Exames para agendar",
-        Agendados: "Realizar exames",
-        Preferencial: "Preferencial"
-      };
-      const text = `${descriptions[call.tipo] || "Senha"} ${call.senha}, guichê ${call.guiche}`;
-      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+      let texto = "";
+      if (tipo === "Agendar") {
+        texto = `Exames para agendar, senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
+      } else if (tipo === "Agendados") {
+        texto = `Realizar exames, senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
+      } else if (tipo === "Preferencial") {
+        texto = `Preferencial, senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
+      } else {
+        texto = `Senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
+      }
+      // Fala sempre que chamado (inclusive na rechamada), pois a função é chamada apenas quando mudou senha/tipo/repetir/ts
+      if(window.speechSynthesis.speaking || window.speechSynthesis.pending){
         window.speechSynthesis.cancel();
       }
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "pt-BR";
-      utterance.rate = 1;
-      window.speechSynthesis.speak(utterance);
+      let utter = new window.SpeechSynthesisUtterance(texto);
+      utter.lang = "pt-BR";
+      utter.rate = 1;
+      utter.volume = 1;
+      utter.pitch = 1.1;
+      window.speechSynthesis.speak(utter);
     }
   </script>
 </body>
