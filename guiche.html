@@ -227,7 +227,7 @@ V-1
 
     <button class="botao agendar-btn" onclick="chamarSenhaDireto('Agendar')">Senha Agendar</button>
     <button class="botao preferencial-btn" onclick="chamarSenhaDireto('Preferencial')">Senha Preferencial</button>
-    <button class="botao realizar-btn" onclick="chamarSenhaDireto('Agendados')">Senha Realizar</button>
+    <button class="botao realizar-btn" onclick="chamarSenhaDireto('Exames do dia')">Senha Realizar</button>
     <button class="botao" onclick="chamarSenha('repetir')">Rechamar</button>
     <div id="msg" style="color:yellow;margin-top:10px;"></div>
 
@@ -281,13 +281,13 @@ V-1
     });
 
     // Inicializa contadores com Preferencial incluído
-    let contadores = { Agendar: 0, Agendados: 0, Preferencial: 0 };
+    let contadores = { Agendar: 0, Exames do dia: 0, Preferencial: 0 };
 
     db.ref("contadoresSenha").once("value", snap => {
       const val = snap.val();
       if (val) {
         // mantém outras chaves caso existam e garante Preferencial presente
-        contadores = Object.assign({ Agendar: 0, Agendados: 0, Preferencial: 0 }, val);
+        contadores = Object.assign({ Agendar: 0, Exames do dia: 0, Preferencial: 0 }, val);
       }
     });
 
@@ -339,7 +339,7 @@ V-1
         lista.forEach(item => {
           const li = document.createElement("li");
           const tipoLabel = item.tipo === "Agendar" ? "Agendar" :
-                            (item.tipo === "Agendados" ? "Realizar" :
+                            (item.tipo === "Exames do dia" ? "Realizar" :
                             (item.tipo === "Preferencial" ? "Preferencial" : (item.tipo || "")));
           const tipoClass = item.tipo === "Preferencial" ? 'tipo preferencial-type' : 'tipo';
           li.innerHTML = `<div class="left"><span class="senha">${item.senha}</span><span class="${tipoClass}">${tipoLabel}</span></div><div class="guiche">Guichê ${parseInt(item.guiche||0,10)}</div>`;
@@ -348,15 +348,15 @@ V-1
       });
     }
 
-    let contadoresLocal = { Agendar: 0, Agendados: 0, Preferencial: 0 };
+    let contadoresLocal = { Agendar: 0, Exames do dia: 0, Preferencial: 0 };
     let historicoGuiche = {};
 
     db.ref("contadoresSenha").once("value", snap => {
       const val = snap.val();
       if(val) {
-        contadoresLocal = Object.assign({ Agendar: 0, Agendados: 0, Preferencial: 0 }, val);
+        contadoresLocal = Object.assign({ Agendar: 0, Exames do dia: 0, Preferencial: 0 }, val);
       } else {
-        contadoresLocal = { Agendar: 0, Agendados: 0, Preferencial: 0 };
+        contadoresLocal = { Agendar: 0, Exames do dia: 0, Preferencial: 0 };
       }
     });
 
@@ -395,10 +395,10 @@ V-1
       if (tipoChamada === 'repetir') {
         db.ref(`ultimoPorGuiche/${guiche}`).once('value').then(snap => {
           const val = snap.val() || {};
-          // Seleção genérica entre Agendar, Agendados e Preferencial (escolhe o mais recente)
+          // Seleção genérica entre Agendar, Exames do dia e Preferencial (escolhe o mais recente)
           let escolhidoTipo = null;
           let ultimoChamado = null;
-          const possiveisTipos = ["Agendar", "Agendados", "Preferencial"];
+          const possiveisTipos = ["Agendar", "Exames do dia", "Preferencial"];
           possiveisTipos.forEach(t => {
             if (val[t] && val[t].timestamp) {
               if (!ultimoChamado || val[t].timestamp > ultimoChamado.timestamp) {
@@ -905,7 +905,7 @@ V-1
 
     function mostrarCamposAdmin() {
       db.ref("contadoresSenha").once("value", snap => {
-        const val = snap.val() || {Agendar: 0, Agendados: 0, Preferencial: 0};
+        const val = snap.val() || {Agendar: 0, Exames do dia: 0, Preferencial: 0};
         const adminDiv = document.getElementById("adminArea");
         let usuariosHtml = "<ul>";
         usuariosAutorizados.forEach(u => {
@@ -917,8 +917,8 @@ V-1
           <label for="novoAgendar">Agendar: </label>
           <input type="number" id="novoAgendar" min="0" max="999" value="${val.Agendar || 0}">
           <br>
-          <label for="novoAgendados">Agendados: </label>
-          <input type="number" id="novoAgendados" min="0" max="999" value="${val.Agendados || 0}">
+          <label for="novoExames do dia">Exames do dia: </label>
+          <input type="number" id="novoExames do dia" min="0" max="999" value="${val.Exames do dia || 0}">
           <br>
           <label for="novoPreferencial">Preferencial: </label>
           <input type="number" id="novoPreferencial" min="0" max="99" value="${val.Preferencial || 0}">
@@ -938,16 +938,16 @@ V-1
 
     function atualizarContadores() {
       let novoAgendar = parseInt(document.getElementById("novoAgendar").value,10);
-      let novoAgendados = parseInt(document.getElementById("novoAgendados").value,10);
+      let novoExames do dia = parseInt(document.getElementById("novoExames do dia").value,10);
       let novoPreferencial = parseInt(document.getElementById("novoPreferencial").value,10);
       if (isNaN(novoAgendar) || novoAgendar < 0 || novoAgendar > 999 ||
-          isNaN(novoAgendados) || novoAgendados < 0 || novoAgendados > 999 ||
+          isNaN(novoExames do dia) || novoExames do dia < 0 || novoExames do dia > 999 ||
           isNaN(novoPreferencial) || novoPreferencial < 0 || novoPreferencial > 99) {
         document.getElementById("msgAdmin").textContent = "Digite números válidos entre 0 e 999.";
         return;
       }
       contadores.Agendar = novoAgendar;
-      contadores.Agendados = novoAgendados;
+      contadores.Exames do dia = novoExames do dia;
       contadores.Preferencial = novoPreferencial;
       db.ref("contadoresSenha").set(contadores, (err)=>{
         document.getElementById("msgAdmin").textContent = err ? "Erro ao atualizar!" : "Contadores atualizados com sucesso!";
