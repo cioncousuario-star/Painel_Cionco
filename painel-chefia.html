@@ -290,6 +290,196 @@ v3
       border: 1px solid #4CAF50;
     }
 
+    /* HISTÓRICO */
+    .dia-selector-container,
+    .mes-selector-container {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #1a1a1a;
+      color: #fff;
+    }
+
+    .dia-selector-container {
+      padding: 14px 20px;
+    }
+
+    .dia-selector-container > div {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mes-selector-container {
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      border: 2px solid var(--verde-hcpa);
+      border-radius: 12px;
+    }
+
+    .dia-selector-container label,
+    .mes-selector-container label {
+      color: var(--amarelo-hcpa);
+      font-weight: bold;
+    }
+
+    .dia-selector-container input[type="date"],
+    .mes-selector-container select {
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid var(--verde-hcpa);
+      border-radius: 6px;
+      background: #252525;
+      color: var(--amarelo-hcpa);
+      color-scheme: dark;
+      font: inherit;
+    }
+
+    .dia-selector-container button,
+    .mes-selector-container button {
+      min-height: 38px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      background: var(--verde-claro);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .dia-selector-container button:hover,
+    .mes-selector-container button:hover {
+      background: #3d8b40;
+      transform: translateY(-1px);
+    }
+
+    .semana-container {
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      border: 2px solid var(--verde-hcpa);
+      border-radius: 12px;
+      background: #1a1a1a;
+    }
+
+    .semana-titulo {
+      margin: -14px -16px 12px;
+      padding: 12px 16px;
+      border-bottom: 2px solid var(--amarelo-hcpa);
+      border-radius: 10px 10px 0 0;
+      background: linear-gradient(135deg, var(--verde-hcpa) 0%, #1f5a48 100%);
+      color: var(--amarelo-hcpa);
+      font-weight: bold;
+    }
+
+    .barra-segmentada-container {
+      display: grid;
+      grid-template-columns: minmax(170px, 230px) minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+      padding: 9px 0;
+      border-bottom: 1px solid #333;
+    }
+
+    .barra-segmentada-container:last-child {
+      border-bottom: none;
+    }
+
+    .barra-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--amarelo-hcpa);
+      font-weight: bold;
+    }
+
+    .barra-total {
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .barra-segmentada {
+      display: flex;
+      width: 100%;
+      height: 28px;
+      border-radius: 7px;
+      background: #333;
+    }
+
+    .barra-segmento {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      padding: 0 4px;
+      color: #fff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .barra-segmento:first-child {
+      border-radius: 7px 0 0 7px;
+    }
+
+    .barra-segmento:last-child {
+      border-radius: 0 7px 7px 0;
+    }
+
+    .barra-segmento.agendar {
+      background: var(--vermelho);
+    }
+
+    .barra-segmento.agendados {
+      background: var(--azul);
+    }
+
+    .barra-segmento.preferencial {
+      background: var(--amarelo-hcpa);
+      color: var(--preto);
+      text-shadow: none;
+    }
+
+    .tooltip-mensal {
+      display: none;
+      position: absolute;
+      z-index: 5;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 9px;
+      border: 1px solid var(--verde-hcpa);
+      border-radius: 5px;
+      background: #0a0a0a;
+      color: #fff;
+      white-space: nowrap;
+      font-size: 0.9em;
+      text-shadow: none;
+    }
+
+    .barra-segmento:hover .tooltip-mensal {
+      display: block;
+    }
+
+    .legenda-mensal {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 12px;
+      padding: 12px 16px;
+      border: 1px solid #333;
+      border-radius: 8px;
+      background: #1a1a1a;
+    }
+
+    .legenda-texto {
+      color: #fff;
+    }
+
     /* ALERTAS */
     .alerta-inatividade {
       background: linear-gradient(135deg, #d70000 0%, #a00000 100%);
@@ -470,6 +660,16 @@ v3
 
       .historico-item {
         grid-template-columns: 1fr;
+      }
+
+      .barra-segmentada-container {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .barra-label {
+        justify-content: flex-start;
+        gap: 12px;
       }
     }
   </style>
