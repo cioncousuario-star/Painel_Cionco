@@ -3,7 +3,7 @@ v3
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Painel de Chefia - Atendimentos</title>
+  <title>Relatório Cionco</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <style>
@@ -480,7 +480,7 @@ v3
   <!-- LOGIN -->
   <div id="loginContainer" class="login-container">
     <div class="login-form">
-      <div class="titulo">📊 PAINEL DE CHEFIA</div>
+      <div class="titulo">📊 RELATÓRIO CIONCO</div>
       <label for="usuarioLogin">👤 Usuário:</label>
       <input type="text" id="usuarioLogin" autofocus>
       <label for="senhaLogin">🔐 Senha:</label>
@@ -494,7 +494,7 @@ v3
   <div id="painelContainer" class="painel-container">
     <div class="header-painel">
       <div>
-        <div class="titulo">📊 Painel de Chefia - Atendimentos</div>
+        <div class="titulo">📊 Relatório Cionco - Chamadas</div>
         <div id="usuarioAtual" style="font-size: 0.9em; margin-top: 5px;">Usuário: --</div>
       </div>
       <div class="header-actions">
@@ -507,29 +507,28 @@ v3
 
     <!-- ABAS -->
     <div class="abas-container">
-      <button class="aba-btn active" onclick="mudarAba('resumo')">📊 Resumo Geral</button>
-      <button class="aba-btn" onclick="mudarAba('tempo-real')">⚡ Tempo Real</button>
-      <button class="aba-btn" onclick="mudarAba('graficos')">📈 Gráficos</button>
-      <button class="aba-btn" onclick="mudarAba('historico')">📜 Histórico</button>
+      <button class="aba-btn active" onclick="mudarAba('resumo', this)">📊 Resumo Geral</button>
+      <button class="aba-btn" onclick="mudarAba('tempo-real', this)">⚡ Tempo Real</button>
+      <button class="aba-btn" onclick="mudarAba('graficos', this)">📈 Gráficos</button>
+      <button class="aba-btn" onclick="mudarAba('historico', this)">📜 Histórico</button>
     </div>
 
     <!-- ABA 1: RESUMO GERAL (COMO O PRINT) -->
     <div id="abaResumo" class="aba-conteudo active">
       <div class="tabela-usuarios-container">
-        <div class="tabela-titulo">👥 Atendentes - Resumo do Dia</div>
+        <div class="tabela-titulo">📊 Chamadas de Hoje por Guichê</div>
         <table>
           <thead>
             <tr>
-              <th>Usuário</th>
-              <th class="numero">Qtde</th>
-              <th>Primeiro</th>
-              <th>Último</th>
-              <th>Média Tempo</th>
-              <th>Detalhes</th>
+              <th>Guichê</th>
+              <th>Agendamentos</th>
+              <th>Marcados</th>
+              <th>Preferencial e Documentos</th>
+              <th>Total</th>
             </tr>
           </thead>
           <tbody id="tabelaResumo">
-            <tr><td colspan="6" class="msg-vazio">Carregando usuários...</td></tr>
+            <tr><td colspan="5" class="msg-vazio">Carregando chamadas...</td></tr>
           </tbody>
         </table>
       </div>
@@ -547,29 +546,28 @@ v3
           <div class="valor" id="totalMes">0</div>
         </div>
         <div class="stat-card">
-          <div class="label">👥 Usuários Ativos</div>
-          <div class="valor" id="usuariosAtivos">0</div>
+          <div class="label">🪟 Guichês Ativos Hoje</div>
+          <div class="valor" id="guichesAtivos">0</div>
         </div>
         <div class="stat-card">
-          <div class="label">⏱️ Tempo Médio</div>
-          <div class="valor" id="tempoMedio">--</div>
+          <div class="label">🕒 Última Chamada</div>
+          <div class="valor" id="ultimaChamada">--</div>
         </div>
       </div>
 
       <div class="tabela-usuarios-container">
-        <div class="tabela-titulo">📱 Últimos 20 Atendimentos</div>
+        <div class="tabela-titulo">📱 Últimas 20 Chamadas</div>
         <table>
           <thead>
             <tr>
               <th>⏰ Hora</th>
-              <th>👤 Usuário</th>
               <th>📌 Tipo</th>
               <th>🎫 Senha</th>
               <th>🪟 Guichê</th>
             </tr>
           </thead>
           <tbody id="tabelaTempoReal">
-            <tr><td colspan="5" class="msg-vazio">Carregando...</td></tr>
+            <tr><td colspan="4" class="msg-vazio">Carregando...</td></tr>
           </tbody>
         </table>
       </div>
@@ -579,11 +577,11 @@ v3
     <div id="abaGraficos" class="aba-conteudo">
       <div class="graficos-area">
         <div class="grafico-container">
-          <div class="grafico-titulo">📊 Atendimentos por Usuário</div>
-          <canvas id="graficoPorUsuario"></canvas>
+          <div class="grafico-titulo">📊 Chamadas por Guichê</div>
+          <canvas id="graficoPorGuiche"></canvas>
         </div>
         <div class="grafico-container">
-          <div class="grafico-titulo">📊 Distribuição por Tipo</div>
+          <div class="grafico-titulo">📊 Chamadas por Categoria</div>
           <canvas id="graficoTipo"></canvas>
         </div>
       </div>
@@ -595,8 +593,8 @@ v3
         <div class="tabela-titulo">📜 Buscar Histórico de Atendimento</div>
         <div style="padding: 20px; display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
           <div>
-            <label style="display: block; color: var(--amarelo-hcpa); margin-bottom: 5px; font-weight: bold;">👤 Usuário:</label>
-            <select id="filtroUsuarioHist" style="padding: 8px; border-radius: 6px; border: none; background: #333; color: var(--amarelo-hcpa);">
+            <label style="display: block; color: var(--amarelo-hcpa); margin-bottom: 5px; font-weight: bold;">🪟 Guichê:</label>
+            <select id="filtroGuicheHist" style="padding: 8px; border-radius: 6px; border: none; background: #333; color: var(--amarelo-hcpa);">
               <option value="">Todos</option>
             </select>
           </div>
@@ -608,9 +606,9 @@ v3
             <label style="display: block; color: var(--amarelo-hcpa); margin-bottom: 5px; font-weight: bold;">📌 Tipo:</label>
             <select id="filtroTipoHist" style="padding: 8px; border-radius: 6px; border: none; background: #333; color: var(--amarelo-hcpa);">
               <option value="">Todos</option>
-              <option value="Agendar">Agendar</option>
-              <option value="Agendados">Realizar</option>
-              <option value="Preferencial">Preferencial</option>
+              <option value="Agendar">Agendamentos</option>
+              <option value="Agendados">Marcados</option>
+              <option value="Preferencial">Preferencial e Documentos</option>
             </select>
           </div>
           <button onclick="buscarHistorico()" style="padding: 8px 20px; background: var(--verde-claro); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">🔍 Buscar</button>
@@ -626,123 +624,84 @@ v3
     </div>
   </div>
 
-  <!-- MODAL HISTÓRICO -->
-  <div id="modalHistorico" class="modal">
-    <div class="modal-content">
-      <span class="close" onclick="fecharModal()">&times;</span>
-      <h2 id="modalTitulo">Histórico de Atendimentos</h2>
-      <div id="modalConteudo" class="historico-items"></div>
-    </div>
-  </div>
-
   <script>
     const senhaChefiaCorreta = "chefe2025";
+    const usuarioAdminRelatorio = "vtcosta";
     let usuarioLogadoChefia = null;
     let atendimentosData = {};
     let usuariosAutorizados = [];
-    let chartPorUsuario = null;
+    let chartPorGuiche = null;
     let chartTipo = null;
 
     const firebaseConfig = {
-      apiKey: "AIzaSyAsuP9gO2sBOmzBet2b7ijljMgTsXo29lE",
-      authDomain: "painel-senhas-hcpa.firebaseapp.com",
-      databaseURL: "https://painel-senhas-hcpa-default-rtdb.firebaseio.com",
-      projectId: "painel-senhas-hcpa",
-      storageBucket: "painel-senhas-hcpa.firebasestorage.app",
-      messagingSenderId: "164117661743",
-      appId: "1:164117661743:web:c82a42d485af05ecd71eda",
-      measurementId: "G-92XCSNDE54"
+      apiKey: "AIzaSyA-D6KA5q9yWvZ3jvfmDGHhcCzQHE6_fsI",
+      authDomain: "painel-cionco.firebaseapp.com",
+      databaseURL: "https://painel-cionco-default-rtdb.firebaseio.com",
+      projectId: "painel-cionco",
+      storageBucket: "painel-cionco.firebasestorage.app",
+      messagingSenderId: "122538497975",
+      appId: "1:122538497975:web:0d468114197a58c9b13a32",
+      measurementId: "G-GPN63S5BW2"
     };
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    console.log("🔄 Inicializando Painel de Chefia...");
-
-    // CARREGAR ATENDIMENTOS E USUÁRIOS DO FIREBASE
+    // Carrega atendimentos e usuários autorizados do Cionco.
     function carregarAtendimentos() {
-      db.ref("atendimentos").once("value", snap => {
-        const dados = snap.val() || {};
-        console.log("📊 Dados do Firebase:", dados);
-        
-        atendimentosData = {};
-        usuariosAutorizados = [];
+      db.ref("atendimentos").on("value", snap => {
+        atendimentosData = snap.val() || {};
+        atualizarRelatorioVisivel();
+      }, err => {
+        console.error("Erro ao carregar atendimentos do Cionco:", err);
+        document.getElementById("tabelaResumo").innerHTML =
+          '<tr><td colspan="5" class="msg-vazio">Não foi possível carregar os atendimentos.</td></tr>';
+      });
 
-        // Extrair usuários e seus atendimentos
-        for (let usuario in dados) {
-          if (dados[usuario] && typeof dados[usuario] === 'object') {
-            atendimentosData[usuario] = dados[usuario];
-            usuariosAutorizados.push(usuario);
-          }
-        }
-
-        console.log("✅ Usuários carregados:", usuariosAutorizados);
-        console.log("✅ Total de usuários:", usuariosAutorizados.length);
-        
-        atualizarSelectsUsuarios();
-        
-        if (usuarioLogadoChefia) {
-          atualizarResumo();
-          atualizarTempoReal();
-          atualizarGraficos();
-        }
-      }).catch(err => {
-        console.error("❌ Erro ao carregar atendimentos:", err);
-        alert("Erro ao carregar dados do Firebase!");
+      db.ref("usuariosAutorizados").on("value", snap => {
+        const dados = snap.val() || [];
+        usuariosAutorizados = Array.isArray(dados) ? dados : Object.values(dados);
+      }, err => {
+        console.error("Erro ao carregar usuários autorizados do Cionco:", err);
       });
     }
 
-    // Carregar atendimentos ao iniciar
     carregarAtendimentos();
 
-    // Sincronizar em tempo real
-    db.ref("atendimentos").on("value", snap => {
-      const dados = snap.val() || {};
-      atendimentosData = {};
-      usuariosAutorizados = [];
-
-      for (let usuario in dados) {
-        if (dados[usuario] && typeof dados[usuario] === 'object') {
-          atendimentosData[usuario] = dados[usuario];
-          usuariosAutorizados.push(usuario);
-        }
-      }
-
-      if (usuarioLogadoChefia) {
-        atualizarResumo();
-        atualizarTempoReal();
+    function atualizarRelatorioVisivel() {
+      if (!usuarioLogadoChefia) return;
+      atualizarResumo();
+      atualizarTempoReal();
+      atualizarSelectsGuiches();
+      if (document.getElementById("abaGraficos").classList.contains("active")) {
         atualizarGraficos();
-        verificarInatividade();
       }
-    });
+    }
 
     function fazerLogin() {
       const usuario = document.getElementById("usuarioLogin").value.trim().toLowerCase();
       const senha = document.getElementById("senhaLogin").value;
       const msg = document.getElementById("msgLogin");
 
-      console.log("🔐 Tentativa de login:", usuario);
-      console.log("📝 Usuários autorizados:", usuariosAutorizados);
-
-      if (usuariosAutorizados.includes(usuario) && senha === senhaChefiaCorreta) {
+      const usuarioAutorizado = usuario === usuarioAdminRelatorio ||
+        usuariosAutorizados.some(autorizado => String(autorizado).toLowerCase() === usuario);
+      if (usuarioAutorizado && senha === senhaChefiaCorreta) {
         usuarioLogadoChefia = usuario;
         document.getElementById("loginContainer").style.display = "none";
         document.getElementById("painelContainer").style.display = "block";
         document.getElementById("usuarioAtual").textContent = `👤 Usuário: ${usuarioLogadoChefia}`;
         msg.textContent = "";
         
-        console.log("✅ Login bem-sucedido:", usuario);
-        
         setTimeout(() => {
           atualizarResumo();
           atualizarTempoReal();
+          atualizarSelectsGuiches();
           atualizarGraficos();
         }, 500);
         return;
       }
 
       msg.textContent = "❌ Usuário ou senha incorretos!";
-      console.log("❌ Login falhou!");
     }
 
     function fazerLogout() {
@@ -753,7 +712,7 @@ v3
       document.getElementById("senhaLogin").value = "";
     }
 
-    function mudarAba(aba) {
+    function mudarAba(aba, botao) {
       document.querySelectorAll(".aba-conteudo").forEach(el => el.classList.remove("active"));
       document.querySelectorAll(".aba-btn").forEach(el => el.classList.remove("active"));
 
@@ -763,435 +722,282 @@ v3
         abaElement.classList.add("active");
       }
       
-      event.target.classList.add("active");
+      botao.classList.add("active");
 
       if (aba === "resumo") atualizarResumo();
       if (aba === "tempo-real") atualizarTempoReal();
       if (aba === "graficos") atualizarGraficos();
     }
 
-    function atualizarSelectsUsuarios() {
-      const select = document.getElementById("filtroUsuarioHist");
+    function atualizarSelectsGuiches() {
+      const select = document.getElementById("filtroGuicheHist");
       if (select) {
+        const selecionado = select.value;
         select.innerHTML = '<option value="">Todos</option>';
-        usuariosAutorizados.forEach(u => {
-          select.innerHTML += `<option value="${u}">${u}</option>`;
+        const guiches = [...new Set(obterAtendimentos().map(a => String(a.guiche)))].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
+        guiches.forEach(guiche => {
+          const option = document.createElement("option");
+          option.value = guiche;
+          option.textContent = guiche;
+          select.appendChild(option);
         });
+        if (guiches.includes(selecionado)) select.value = selecionado;
       }
     }
 
     function atualizarResumo() {
-      const agora = new Date();
-      const hojeStr = agora.toISOString().slice(0, 10);
       const tbody = document.getElementById("tabelaResumo");
       tbody.innerHTML = "";
+      const porGuiche = new Map();
+      obterAtendimentos().filter(a => dataLocal(a.timestamp) === dataLocal(Date.now())).forEach(a => {
+        const guiche = String(a.guiche || "—");
+        const totais = porGuiche.get(guiche) || { Agendar: 0, Agendados: 0, Preferencial: 0 };
+        if (Object.prototype.hasOwnProperty.call(totais, a.tipo)) totais[a.tipo]++;
+        porGuiche.set(guiche, totais);
+      });
 
-      const usuariosStats = {};
-
-      for (let usuario in atendimentosData) {
-        const atendimentosObj = atendimentosData[usuario];
-        const atendimentos = Object.values(atendimentosObj).filter(a => a && typeof a === 'object');
-        const hoje = atendimentos.filter(a => {
-          const dataAtend = new Date(a.timestamp).toISOString().slice(0, 10);
-          return dataAtend === hojeStr;
-        });
-
-        if (hoje.length === 0) continue;
-
-        hoje.sort((a, b) => a.timestamp - b.timestamp);
-
-        let tempos = [];
-        for (let i = 1; i < hoje.length; i++) {
-          tempos.push(hoje[i].timestamp - hoje[i - 1].timestamp);
-        }
-
-        const tempoMedio = tempos.length ? formatTempo(Math.round(tempos.reduce((a, b) => a + b) / tempos.length / 1000)) : "--";
-
-        usuariosStats[usuario] = {
-          total: hoje.length,
-          primeiro: new Date(hoje[0].timestamp).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
-          ultimo: new Date(hoje[hoje.length - 1].timestamp).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
-          tempoMedio,
-          atendimentos: hoje
-        };
-      }
-
-      const usuarios = Object.keys(usuariosStats).sort((a, b) => usuariosStats[b].total - usuariosStats[a].total);
-
-      if (usuarios.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="msg-vazio">Nenhum atendimento hoje</td></tr>';
+      const guiches = [...porGuiche.entries()].sort((a, b) =>
+        Object.values(b[1]).reduce((total, qtd) => total + qtd, 0) -
+        Object.values(a[1]).reduce((total, qtd) => total + qtd, 0)
+      );
+      if (!guiches.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="msg-vazio">Nenhuma chamada hoje</td></tr>';
         return;
       }
 
-      usuarios.forEach(usuario => {
-        const stats = usuariosStats[usuario];
+      guiches.forEach(([guiche, totais]) => {
         const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${usuario}</td>
-          <td class="numero">${stats.total}</td>
-          <td>${stats.primeiro}</td>
-          <td>${stats.ultimo}</td>
-          <td><span class="tempo-badge">${stats.tempoMedio}</span></td>
-          <td><button class="btn-ver" onclick="abrirHistoricoUsuario('${usuario}', '${btoa(JSON.stringify(stats.atendimentos))}')">Ver</button></td>
-        `;
+        const valores = [
+          `Guichê ${guiche}`,
+          totais.Agendar,
+          totais.Agendados,
+          totais.Preferencial,
+          Object.values(totais).reduce((total, qtd) => total + qtd, 0)
+        ];
+        valores.forEach((valor, index) => {
+          const td = document.createElement("td");
+          td.textContent = valor;
+          if (index > 0) td.classList.add("numero");
+          tr.appendChild(td);
+        });
         tbody.appendChild(tr);
       });
     }
 
-    function abrirHistoricoUsuario(usuario, atendimentosBase64) {
-      try {
-        const atendimentos = JSON.parse(atob(atendimentosBase64));
-        const modal = document.getElementById("modalHistorico");
-        const titulo = document.getElementById("modalTitulo");
-        const conteudo = document.getElementById("modalConteudo");
-
-        titulo.textContent = `📊 Histórico - ${usuario}`;
-        conteudo.innerHTML = "";
-
-        atendimentos.forEach(a => {
-          const data = new Date(a.timestamp);
-          const hora = data.toLocaleTimeString("pt-BR");
-          const dataStr = data.toLocaleDateString("pt-BR");
-          const tipoClass = a.tipo === "Agendar" ? "status-agendar" : 
-                           a.tipo === "Agendados" ? "status-realizar" : "status-preferencial";
-
-          const div = document.createElement("div");
-          div.className = "historico-item";
-          div.innerHTML = `
-            <div class="historico-item-info">
-              <div class="historico-item-label">Data</div>
-              <div class="historico-item-valor">${dataStr}</div>
-            </div>
-            <div class="historico-item-info">
-              <div class="historico-item-label">Hora</div>
-              <div class="historico-item-valor">${hora}</div>
-            </div>
-            <div class="historico-item-info">
-              <div class="historico-item-label">Tipo</div>
-              <div class="historico-item-valor ${tipoClass}">${a.tipo}</div>
-            </div>
-            <div class="historico-item-info">
-              <div class="historico-item-label">Senha</div>
-              <div class="historico-item-valor">${a.senha}</div>
-            </div>
-            <div class="historico-item-info">
-              <div class="historico-item-label">Guichê</div>
-              <div class="historico-item-valor">${a.guiche}</div>
-            </div>
-          `;
-          conteudo.appendChild(div);
-        });
-
-        modal.style.display = "block";
-      } catch (err) {
-        console.error("❌ Erro ao abrir histórico:", err);
-        alert("Erro ao carregar histórico!");
-      }
+    function obterAtendimentos() {
+      return Object.values(atendimentosData)
+        .flatMap(registros => Object.values(registros || {}))
+        .filter(registro => registro && typeof registro === "object" && Number(registro.timestamp) > 0 && Number.isFinite(Number(registro.timestamp)))
+        .map(registro => ({ ...registro, timestamp: Number(registro.timestamp) }));
     }
 
-    function fecharModal() {
-      document.getElementById("modalHistorico").style.display = "none";
+    function dataLocal(timestamp) {
+      const data = new Date(timestamp);
+      const ano = data.getFullYear();
+      const mes = String(data.getMonth() + 1).padStart(2, "0");
+      const dia = String(data.getDate()).padStart(2, "0");
+      return `${ano}-${mes}-${dia}`;
     }
 
-    window.onclick = function(event) {
-      const modal = document.getElementById("modalHistorico");
-      if (event.target === modal) {
-        modal.style.display = "none";
-      }
+    function rotuloTipo(tipo) {
+      return {
+        Agendar: "Agendamentos",
+        Agendados: "Marcados",
+        Preferencial: "Preferencial e Documentos"
+      }[tipo] || tipo || "—";
+    }
+
+    function classeTipo(tipo) {
+      return tipo === "Agendar" ? "status-agendar" :
+        tipo === "Agendados" ? "status-realizar" : "status-preferencial";
     }
 
     function buscarHistorico() {
-      const usuario = document.getElementById("filtroUsuarioHist").value.toLowerCase();
+      const guiche = document.getElementById("filtroGuicheHist").value;
       const data = document.getElementById("filtroDataHist").value;
       const tipo = document.getElementById("filtroTipoHist").value;
-
       const resultados = document.getElementById("resultadosHistorico");
-      resultados.innerHTML = "";
+      const chamadas = obterAtendimentos()
+        .filter(a => !guiche || String(a.guiche) === guiche)
+        .filter(a => !data || dataLocal(a.timestamp) === data)
+        .filter(a => !tipo || a.tipo === tipo)
+        .sort((a, b) => b.timestamp - a.timestamp);
 
-      let todosAtendimentos = [];
-
-      for (let usu in atendimentosData) {
-        if (usuario && usu !== usuario) continue;
-
-        const atendimentosObj = atendimentosData[usu];
-        const atendimentos = Object.values(atendimentosObj).filter(a => a && typeof a === 'object');
-        
-        atendimentos.forEach(a => {
-          const dataAtend = new Date(a.timestamp).toISOString().slice(0, 10);
-          
-          if (data && dataAtend !== data) return;
-          if (tipo && a.tipo !== tipo) return;
-
-          todosAtendimentos.push({...a, usuario: usu});
-        });
-      }
-
-      todosAtendimentos.sort((a, b) => b.timestamp - a.timestamp);
-
-      if (todosAtendimentos.length === 0) {
-        resultados.innerHTML = '<div class="msg-vazio">Nenhum resultado encontrado</div>';
+      resultados.replaceChildren();
+      if (!chamadas.length) {
+        resultados.innerHTML = '<div class="msg-vazio">Nenhuma chamada encontrada</div>';
         return;
       }
 
-      const div = document.createElement("div");
-      div.className = "historico-items";
-
-      todosAtendimentos.forEach(a => {
-        const data = new Date(a.timestamp);
-        const hora = data.toLocaleTimeString("pt-BR");
-        const dataStr = data.toLocaleDateString("pt-BR");
-        const tipoClass = a.tipo === "Agendar" ? "status-agendar" : 
-                         a.tipo === "Agendados" ? "status-realizar" : "status-preferencial";
-
+      const lista = document.createElement("div");
+      lista.className = "historico-items";
+      chamadas.forEach(chamada => {
+        const instante = new Date(chamada.timestamp);
         const item = document.createElement("div");
         item.className = "historico-item";
-        item.innerHTML = `
-          <div class="historico-item-info">
-            <div class="historico-item-label">Usuário</div>
-            <div class="historico-item-valor">${a.usuario}</div>
-          </div>
-          <div class="historico-item-info">
-            <div class="historico-item-label">Data/Hora</div>
-            <div class="historico-item-valor">${dataStr} ${hora}</div>
-          </div>
-          <div class="historico-item-info">
-            <div class="historico-item-label">Tipo | Senha | Guichê</div>
-            <div class="historico-item-valor ${tipoClass}">${a.tipo} | ${a.senha} | ${a.guiche}</div>
-          </div>
-        `;
-        div.appendChild(item);
+        const campos = [
+          ["Data/Hora", `${instante.toLocaleDateString("pt-BR")} ${instante.toLocaleTimeString("pt-BR")}`],
+          ["Categoria", rotuloTipo(chamada.tipo)],
+          ["Senha | Guichê", `${chamada.senha || "—"} | ${chamada.guiche || "—"}`]
+        ];
+        campos.forEach(([rotulo, valor], index) => {
+          const info = document.createElement("div");
+          info.className = "historico-item-info";
+          const label = document.createElement("div");
+          label.className = "historico-item-label";
+          label.textContent = rotulo;
+          const texto = document.createElement("div");
+          texto.className = `historico-item-valor${index === 1 ? ` ${classeTipo(chamada.tipo)}` : ""}`;
+          texto.textContent = valor;
+          info.append(label, texto);
+          item.appendChild(info);
+        });
+        lista.appendChild(item);
       });
-
-      resultados.appendChild(div);
+      resultados.appendChild(lista);
     }
 
     function atualizarTempoReal() {
+      const chamadas = obterAtendimentos();
+      const hoje = dataLocal(Date.now());
       const agora = new Date();
-      const hojeStr = agora.toISOString().slice(0, 10);
+      const chamadasHoje = chamadas.filter(a => dataLocal(a.timestamp) === hoje);
+      const chamadasMes = chamadas.filter(a => {
+        const data = new Date(a.timestamp);
+        return data.getMonth() === agora.getMonth() && data.getFullYear() === agora.getFullYear();
+      });
+      const guichesAtivos = new Set(chamadasHoje.map(a => String(a.guiche)));
+      const ultima = chamadas.reduce((maisRecente, a) => Math.max(maisRecente, a.timestamp), 0);
 
-      let todosAtendimentos = [];
-      let totalHoje = 0;
-      let totalMes = 0;
-      let usuariosAtivosList = new Set();
-      let tempos = [];
-
-      for (let usuario in atendimentosData) {
-        const atendimentosObj = atendimentosData[usuario];
-        const atendimentos = Object.values(atendimentosObj).filter(a => a && typeof a === 'object');
-        
-        atendimentos.forEach(a => {
-          const dataAtend = new Date(a.timestamp).toISOString().slice(0, 10);
-
-          if (dataAtend === hojeStr) totalHoje++;
-
-          const dataObj = new Date(a.timestamp);
-          if (dataObj.getMonth() === agora.getMonth() && dataObj.getFullYear() === agora.getFullYear()) {
-            totalMes++;
-          }
-
-          usuariosAtivosList.add(usuario);
-          todosAtendimentos.push({...a, usuario});
-
-          if (atendimentos.length > 1) {
-            const idx = atendimentos.indexOf(a);
-            if (idx > 0) {
-              tempos.push(a.timestamp - atendimentos[idx - 1].timestamp);
-            }
-          }
-        });
-      }
-
-      document.getElementById("totalHoje").textContent = totalHoje;
-      document.getElementById("totalMes").textContent = totalMes;
-      document.getElementById("usuariosAtivos").textContent = usuariosAtivosList.size;
-
-      const tempoMediaSeg = tempos.length ? Math.round(tempos.reduce((a, b) => a + b, 0) / tempos.length / 1000) : 0;
-      document.getElementById("tempoMedio").textContent = formatTempo(tempoMediaSeg);
+      document.getElementById("totalHoje").textContent = chamadasHoje.length;
+      document.getElementById("totalMes").textContent = chamadasMes.length;
+      document.getElementById("guichesAtivos").textContent = guichesAtivos.size;
+      document.getElementById("ultimaChamada").textContent = ultima
+        ? new Date(ultima).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+        : "--";
 
       const tbody = document.getElementById("tabelaTempoReal");
-      tbody.innerHTML = "";
-
-      if (todosAtendimentos.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="msg-vazio">Nenhum atendimento encontrado</td></tr>';
+      tbody.replaceChildren();
+      if (!chamadas.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="msg-vazio">Nenhuma chamada encontrada</td></tr>';
         return;
       }
 
-      todosAtendimentos.sort((a, b) => b.timestamp - a.timestamp);
-      todosAtendimentos.slice(0, 20).forEach(a => {
-        const hora = new Date(a.timestamp).toLocaleTimeString("pt-BR");
-        const tipoClass = a.tipo === "Agendar" ? "status-agendar" : 
-                         a.tipo === "Agendados" ? "status-realizar" : "status-preferencial";
-        
+      chamadas.sort((a, b) => b.timestamp - a.timestamp).slice(0, 20).forEach(chamada => {
         const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${hora}</td>
-          <td>${a.usuario}</td>
-          <td><span style="color: ${tipoClass === 'status-agendar' ? '#d70000' : tipoClass === 'status-realizar' ? '#0074d9' : '#ffe900'}; font-weight: bold;">${a.tipo}</span></td>
-          <td>${a.senha}</td>
-          <td>${a.guiche}</td>
-        `;
+        const hora = new Date(chamada.timestamp).toLocaleTimeString("pt-BR");
+        const valores = [hora, rotuloTipo(chamada.tipo), chamada.senha || "—", chamada.guiche || "—"];
+        valores.forEach((valor, index) => {
+          const td = document.createElement("td");
+          td.textContent = valor;
+          if (index === 1) td.classList.add(classeTipo(chamada.tipo));
+          tr.appendChild(td);
+        });
         tbody.appendChild(tr);
       });
     }
 
     function atualizarGraficos() {
-      const agora = new Date();
-      const hojeStr = agora.toISOString().slice(0, 10);
+      const chamadasHoje = obterAtendimentos().filter(a => dataLocal(a.timestamp) === dataLocal(Date.now()));
+      const porGuiche = new Map();
+      const porTipo = { Agendar: 0, Agendados: 0, Preferencial: 0 };
+      chamadasHoje.forEach(chamada => {
+        const guiche = String(chamada.guiche || "—");
+        porGuiche.set(guiche, (porGuiche.get(guiche) || 0) + 1);
+        if (Object.prototype.hasOwnProperty.call(porTipo, chamada.tipo)) porTipo[chamada.tipo]++;
+      });
 
-      const usuariosStats = {};
-      let agendar = 0, realizar = 0, preferencial = 0;
-
-      for (let usuario in atendimentosData) {
-        const atendimentosObj = atendimentosData[usuario];
-        const atendimentos = Object.values(atendimentosObj).filter(a => a && typeof a === 'object');
-        const hoje = atendimentos.filter(a => new Date(a.timestamp).toISOString().slice(0, 10) === hojeStr);
-
-        if (hoje.length === 0) continue;
-
-        const totalAgendar = hoje.filter(a => a.tipo === "Agendar").length;
-        const totalRealizar = hoje.filter(a => a.tipo === "Agendados").length;
-        const totalPreferencial = hoje.filter(a => a.tipo === "Preferencial").length;
-
-        agendar += totalAgendar;
-        realizar += totalRealizar;
-        preferencial += totalPreferencial;
-
-        usuariosStats[usuario] = hoje.length;
-      }
-
-      // Gráfico por usuário
-      const usuarios = Object.keys(usuariosStats);
-      const totais = usuarios.map(u => usuariosStats[u]);
-
-      const ctxUsuario = document.getElementById("graficoPorUsuario").getContext("2d");
-      if (chartPorUsuario) chartPorUsuario.destroy();
-      
-      chartPorUsuario = new Chart(ctxUsuario, {
-        type: 'bar',
+      const labelsGuiche = [...porGuiche.keys()].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
+      const ctxGuiche = document.getElementById("graficoPorGuiche").getContext("2d");
+      if (chartPorGuiche) chartPorGuiche.destroy();
+      chartPorGuiche = new Chart(ctxGuiche, {
+        type: "bar",
         data: {
-          labels: usuarios,
+          labels: labelsGuiche.map(guiche => `Guichê ${guiche}`),
           datasets: [{
-            label: 'Atendimentos',
-            data: totais,
-            backgroundColor: usuarios.map((_, i) => {
-              const cores = ['#d70000', '#0074d9', '#4CAF50', '#ff9800', '#9c27b0', '#00bcd4'];
-              return cores[i % cores.length];
-            }),
-            borderRadius: 8,
+            label: "Chamadas",
+            data: labelsGuiche.map(guiche => porGuiche.get(guiche)),
+            backgroundColor: "#4CAF50",
+            borderRadius: 8
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: true,
-          plugins: {
-            legend: { display: false }
-          },
-          scales: {
-            y: { beginAtZero: true }
-          }
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
         }
       });
 
-      // Gráfico por tipo
       const ctxTipo = document.getElementById("graficoTipo").getContext("2d");
       if (chartTipo) chartTipo.destroy();
-      
       chartTipo = new Chart(ctxTipo, {
-        type: 'doughnut',
+        type: "doughnut",
         data: {
-          labels: ['Agendar', 'Realizar', 'Preferencial'],
+          labels: ["Agendamentos", "Marcados", "Preferencial e Documentos"],
           datasets: [{
-            data: [agendar, realizar, preferencial],
-            backgroundColor: ['#d70000', '#0074d9', '#ffe900'],
-            borderColor: '#1a1a1a',
+            data: [porTipo.Agendar, porTipo.Agendados, porTipo.Preferencial],
+            backgroundColor: ["#d70000", "#0074d9", "#ffe900"],
+            borderColor: "#1a1a1a",
             borderWidth: 2
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: true,
-          plugins: {
-            legend: { position: 'bottom' }
-          }
+          plugins: { legend: { position: "bottom" } }
         }
       });
-    }
-
-    function verificarInatividade() {
-      const agora = new Date();
-      const alertaDiv = document.getElementById("alertaInatividade");
-      let inativos = [];
-
-      for (let usuario in atendimentosData) {
-        const atendimentosObj = atendimentosData[usuario];
-        if (!atendimentosObj || typeof atendimentosObj !== 'object') continue;
-
-        const atendimentos = Object.values(atendimentosObj).filter(a => a && typeof a === 'object');
-        if (atendimentos.length === 0) continue;
-
-        const ultimoAtendimento = atendimentos[atendimentos.length - 1];
-        const tempoDecorrido = agora.getTime() - ultimoAtendimento.timestamp;
-        const minutos = Math.floor(tempoDecorrido / 60000);
-
-        if (minutos > 30) {
-          inativos.push(`${usuario} (${minutos}min)`);
-        }
-      }
-
-      if (inativos.length > 0) {
-        alertaDiv.innerHTML = `⚠️ <strong>Atenção!</strong> Inativos: ${inativos.join(", ")}`;
-        alertaDiv.style.display = "block";
-      } else {
-        alertaDiv.style.display = "none";
-      }
     }
 
     function exportarExcel() {
       const agora = new Date();
-      const data = agora.toLocaleDateString("pt-BR");
-
-      let workbook = XLSX.utils.book_new();
-
-      // Resumo
-      const resumo = [
-        ["PAINEL DE CHEFIA - RESUMO"],
-        ["Data", data],
-        [],
-        ["Usuário", "Qtde", "Primeiro", "Último", "Tempo Médio"]
-      ];
-
-      document.querySelectorAll("#tabelaResumo tr").forEach(tr => {
-        const cells = tr.querySelectorAll("td");
-        if (cells.length === 6) {
-          resumo.push([
-            cells[0].textContent,
-            cells[1].textContent,
-            cells[2].textContent,
-            cells[3].textContent,
-            cells[4].textContent
-          ]);
-        }
+      const chamadas = obterAtendimentos().sort((a, b) => b.timestamp - a.timestamp);
+      const resumoGuiches = new Map();
+      chamadas.filter(a => dataLocal(a.timestamp) === dataLocal(Date.now())).forEach(a => {
+        const guiche = String(a.guiche || "—");
+        const totais = resumoGuiches.get(guiche) || { Agendar: 0, Agendados: 0, Preferencial: 0 };
+        if (Object.prototype.hasOwnProperty.call(totais, a.tipo)) totais[a.tipo]++;
+        resumoGuiches.set(guiche, totais);
       });
 
-      const wsResumo = XLSX.utils.aoa_to_sheet(resumo);
-      XLSX.utils.book_append_sheet(workbook, wsResumo, "Resumo");
+      const resumo = [
+        ["RELATÓRIO CIONCO - RESUMO DE HOJE"],
+        ["Data", agora.toLocaleDateString("pt-BR")],
+        [],
+        ["Guichê", "Agendamentos", "Marcados", "Preferencial e Documentos", "Total"]
+      ];
+      [...resumoGuiches.entries()].forEach(([guiche, totais]) => {
+        resumo.push([
+          `Guichê ${guiche}`,
+          totais.Agendar,
+          totais.Agendados,
+          totais.Preferencial,
+          Object.values(totais).reduce((total, qtd) => total + qtd, 0)
+        ]);
+      });
 
-      XLSX.writeFile(workbook, `Painel_Chefia_${agora.getDate()}-${agora.getMonth()+1}.xlsx`);
-      alert("✅ Excel exportado!");
+      const detalhes = [["Data", "Hora", "Categoria", "Senha", "Guichê"]];
+      chamadas.forEach(a => {
+        const instante = new Date(a.timestamp);
+        detalhes.push([
+          instante.toLocaleDateString("pt-BR"),
+          instante.toLocaleTimeString("pt-BR"),
+          rotuloTipo(a.tipo),
+          a.senha || "",
+          a.guiche || ""
+        ]);
+      });
+
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(resumo), "Resumo");
+      XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(detalhes), "Chamadas");
+      XLSX.writeFile(workbook, `Relatorio_Cionco_${dataLocal(Date.now())}.xlsx`);
+      alert("Relatório Cionco exportado.");
     }
 
-    function formatTempo(segundos) {
-      if (segundos < 60) return segundos + "s";
-      if (segundos < 3600) return (segundos / 60).toFixed(1) + "min";
-      return (segundos / 3600).toFixed(2) + "h";
-    }
-
-    // Atualizar a cada 5 segundos
     setInterval(() => {
-      if (usuarioLogadoChefia) {
-        atualizarResumo();
-        verificarInatividade();
-      }
+      if (usuarioLogadoChefia) atualizarRelatorioVisivel();
     }, 5000);
 
     document.getElementById("usuarioLogin").focus();
