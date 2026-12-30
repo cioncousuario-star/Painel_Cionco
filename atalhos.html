@@ -25,7 +25,7 @@
     }
 
     main {
-      width: min(100%, 880px);
+      width: min(100%, 1100px);
       padding: clamp(24px, 5vw, 44px);
       border-radius: 20px;
       background: #fff;
@@ -88,6 +88,18 @@
       line-height: 1;
     }
 
+    .card-icon svg {
+      display: block;
+      width: 52px;
+      height: 52px;
+      color: #25806d;
+      stroke: currentColor;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
     h2 {
       margin: 0;
       color: #17352f;
@@ -148,10 +160,27 @@
       </article>
 
       <article class="card">
-        <div class="card-icon" aria-hidden="true">🧾</div>
+        <div class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <path d="M12 56V24h40v32M8 24h48l-4-11H12L8 24Z"></path>
+            <path d="M20 18h24M20 31h24v10H20zM25 56V47h14v9"></path>
+          </svg>
+        </div>
         <h2>Guichê</h2>
         <p>Abra o sistema para chamar ou rechamar senhas.</p>
         <a class="button" href="guiche.html" target="_blank" rel="noopener">Abrir</a>
+      </article>
+
+      <article class="card">
+        <div class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <path d="M16 8h22l10 10v38H16z"></path>
+            <path d="M38 8v11h10M24 44v6m8-14v14m8-22v22"></path>
+          </svg>
+        </div>
+        <h2>Painel de Chefia</h2>
+        <p>Acompanhe atendimentos, turnos e relatórios.</p>
+        <a class="button" href="painel-chefia.html" target="_blank" rel="noopener" aria-label="Abrir Painel de Chefia">Abrir</a>
       </article>
     </section>
 
