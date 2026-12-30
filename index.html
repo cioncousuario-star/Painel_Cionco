@@ -8,10 +8,9 @@ V-1
     :root { --verde-hcpa: #25806D; --amarelo-hcpa: #ffe900; --preto: #000; --azul-agendar: #d70000; --vermelho-agendados: #0074d9; --shadow: 0.05em 0.05em 0 var(--preto); }
     html, body { background: var(--verde-hcpa); min-height: 100vh; min-width: 100vw; margin: 0; padding: 0; font-family: Arial Black, Arial, Helvetica, sans-serif; width: 100vw; height: 100vh; overflow: hidden;}
     #painel-main { width: 100vw; height: 100vh; display: flex; flex-direction: column;}
-    .header { width: 100vw; display: flex; align-items: center; justify-content: space-between; padding: 0 2vw; height: clamp(90px, 16vh, 200px); box-sizing: border-box; background: var(--verde-hcpa); border-bottom: 0.5vw solid var(--amarelo-hcpa);}
-    .logo { height: clamp(60px, 13vh, 150px); width: auto; background: #fff; border-radius: 12px; object-fit: contain; margin-right: 2vw;}
-    .logo-hcpa { height: clamp(50px, 12vh, 130px); width: auto; background: var(--verde-hcpa); border-radius: 24px; object-fit: contain; margin-left: 2vw;}
-    .titulo { flex: 1; text-align: center; font-size: clamp(4.6rem, 5.2vh, 6vw); font-weight: bold; color: var(--amarelo-hcpa); letter-spacing: 0.15em; text-shadow: var(--shadow); margin: 0 2vw; line-height: 1; word-break: keep-all;}
+    .header { width: 100vw; display: flex; align-items: center; justify-content: space-between; position: relative; padding: 0 2vw; height: clamp(90px, 16vh, 200px); box-sizing: border-box; background: var(--verde-hcpa); border-bottom: 0.5vw solid var(--amarelo-hcpa);}
+    .logo { height: clamp(90px, 14vh, 160px); width: auto; background: #fff; border-radius: 12px; object-fit: contain;}
+    .titulo { position: absolute; left: 50%; transform: translateX(-50%); width: 75%; text-align: center; font-size: clamp(4.6rem, 8vw, 10rem); font-weight: bold; color: var(--amarelo-hcpa); letter-spacing: 0.15em; text-shadow: var(--shadow); line-height: 1; word-break: keep-all;}
     .painel { flex: 1; display: flex; flex-direction: row; width: 100vw; min-height: 0; height: 1px;}
     .esquerda { width: 63vw; min-width: 320px; display: flex; flex-direction: column; align-items: stretch; box-sizing: border-box; border-right: 0.5vw solid var(--amarelo-hcpa); position: relative; background: var(--verde-hcpa);}
     .tipo-exame-bar { width: 100%; background: var(--preto); color: var(--amarelo-hcpa); font-size: clamp(1.5rem, 5.3vh, 6vw); font-weight: bold; text-align: center; letter-spacing: 0.08em; padding: 2.3vh 0 1.1vh 0; border-bottom: 0.5vw solid var(--amarelo-hcpa); text-shadow: var(--shadow); margin: 0; line-height: 1.1; white-space: nowrap;}
@@ -74,7 +73,6 @@ V-1
     <div class="header">
       <img src="logo-radiologia.png" class="logo" alt="Logo Radiologia">
       <div class="titulo">CIONCO</div>
-      <img src="logo-hcpa.png" class="logo-hcpa" alt="Logo HCPA">
     </div>
     <div class="painel">
       <div class="esquerda">
@@ -157,13 +155,13 @@ V-1
       const tipoExameBar = document.getElementById('tipoExame');
       tipoExameBar.classList.remove('azul', 'vermelho', 'preferencial');
       if(tipo === "Agendar") {
-        tipoExameBar.textContent = "EXAMES PARA AGENDAR";
+        tipoExameBar.textContent = "AGENDAMENTOS";
         tipoExameBar.classList.add('azul');
       } else if(tipo === "Agendados") {
-        tipoExameBar.textContent = "REALIZAR EXAMES";
+        tipoExameBar.textContent = "MARCADOS";
         tipoExameBar.classList.add('vermelho');
       } else if (tipo === "Preferencial") {
-        tipoExameBar.textContent = "PREFERENCIAL";
+        tipoExameBar.textContent = "PREFERENCIAL E DOCUMENTOS";
         tipoExameBar.classList.add('preferencial');
       } else {
         tipoExameBar.textContent = "---";
@@ -181,7 +179,10 @@ V-1
       let arr = Array.isArray(lista) ? lista.filter(Boolean) : Object.values(lista || {});
       arr.slice(-5).reverse().forEach(item => {
         const li = document.createElement('li');
-        const tipoLabel = item.tipo ? item.tipo : '';
+        const tipoLabel = item.tipo === "Agendar" ? "Agendamentos" :
+                          item.tipo === "Agendados" ? "Marcados" :
+                          item.tipo === "Preferencial" ? "Preferencial e Documentos" :
+                          (item.tipo || '');
         // mostra senha, tipo (se tiver) e guichê
         li.innerHTML = `<div class="senha">${item.senha}${tipoLabel ? `<div class="tipo">${tipoLabel}</div>` : ''}</div><div class="guiche">Guichê ${parseInt(item.guiche, 10)}</div>`;
         historico.appendChild(li);
@@ -226,11 +227,11 @@ V-1
       if (!("speechSynthesis" in window)) return;
       let texto = "";
       if (tipo === "Agendar") {
-        texto = `Exames para agendar, senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
+        texto = `Agendamentos, senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
       } else if (tipo === "Agendados") {
-        texto = `Realizar exames, senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
+        texto = `Marcados, senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
       } else if (tipo === "Preferencial") {
-        texto = `Preferencial, senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
+        texto = `Preferencial e Documentos, senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
       } else {
         texto = `Senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
       }

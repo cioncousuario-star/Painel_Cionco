@@ -225,9 +225,9 @@ V-1
     <label for="guicheNum">Número do Guichê:</label>
     <input type="number" id="guicheNum" min="1" max="20" value="1" required><br>
 
-    <button class="botao agendar-btn" onclick="chamarSenhaDireto('Agendar')">Senha Agendar</button>
-    <button class="botao preferencial-btn" onclick="chamarSenhaDireto('Preferencial')">Senha Preferencial</button>
-    <button class="botao realizar-btn" onclick="chamarSenhaDireto('Agendados')">Senha Realizar</button>
+    <button class="botao agendar-btn" onclick="chamarSenhaDireto('Agendar')">Senha Agendamentos</button>
+    <button class="botao preferencial-btn" onclick="chamarSenhaDireto('Preferencial')">Senha Preferencial e Documentos</button>
+    <button class="botao realizar-btn" onclick="chamarSenhaDireto('Agendados')">Senha Marcados</button>
     <button class="botao" onclick="chamarSenha('repetir')">Rechamar</button>
     <div id="msg" style="color:yellow;margin-top:10px;"></div>
 
@@ -338,9 +338,9 @@ V-1
         }
         lista.forEach(item => {
           const li = document.createElement("li");
-          const tipoLabel = item.tipo === "Agendar" ? "Agendar" :
-                            (item.tipo === "Agendados" ? "Realizar" :
-                            (item.tipo === "Preferencial" ? "Preferencial" : (item.tipo || "")));
+          const tipoLabel = item.tipo === "Agendar" ? "Agendamentos" :
+                            (item.tipo === "Agendados" ? "Marcados" :
+                            (item.tipo === "Preferencial" ? "Preferencial e Documentos" : (item.tipo || "")));
           const tipoClass = item.tipo === "Preferencial" ? 'tipo preferencial-type' : 'tipo';
           li.innerHTML = `<div class="left"><span class="senha">${item.senha}</span><span class="${tipoClass}">${tipoLabel}</span></div><div class="guiche">Guichê ${parseInt(item.guiche||0,10)}</div>`;
           ul.appendChild(li);
@@ -914,13 +914,13 @@ V-1
         usuariosHtml += "</ul>";
         adminDiv.innerHTML = `
           <div style="margin-bottom:12px;font-size:1.2em;font-weight:bold;color:#ffe900;">Ajuste dos Contadores</div>
-          <label for="novoAgendar">Agendar: </label>
+          <label for="novoAgendar">Agendamentos: </label>
           <input type="number" id="novoAgendar" min="0" max="999" value="${val.Agendar || 0}">
           <br>
-          <label for="novoAgendados">Agendados: </label>
+          <label for="novoAgendados">Marcados: </label>
           <input type="number" id="novoAgendados" min="0" max="999" value="${val.Agendados || 0}">
           <br>
-          <label for="novoPreferencial">Preferencial: </label>
+          <label for="novoPreferencial">Preferencial e Documentos: </label>
           <input type="number" id="novoPreferencial" min="0" max="99" value="${val.Preferencial || 0}">
           <br>
           <button class="botao" onclick="atualizarContadores()">Atualizar</button>
