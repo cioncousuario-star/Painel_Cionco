@@ -290,6 +290,196 @@ v3
       border: 1px solid #4CAF50;
     }
 
+    /* HISTÓRICO */
+    .dia-selector-container,
+    .mes-selector-container {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #1a1a1a;
+      color: #fff;
+    }
+
+    .dia-selector-container {
+      padding: 14px 20px;
+    }
+
+    .dia-selector-container > div {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mes-selector-container {
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      border: 2px solid var(--verde-hcpa);
+      border-radius: 12px;
+    }
+
+    .dia-selector-container label,
+    .mes-selector-container label {
+      color: var(--amarelo-hcpa);
+      font-weight: bold;
+    }
+
+    .dia-selector-container input[type="date"],
+    .mes-selector-container select {
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid var(--verde-hcpa);
+      border-radius: 6px;
+      background: #252525;
+      color: var(--amarelo-hcpa);
+      color-scheme: dark;
+      font: inherit;
+    }
+
+    .dia-selector-container button,
+    .mes-selector-container button {
+      min-height: 38px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      background: var(--verde-claro);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .dia-selector-container button:hover,
+    .mes-selector-container button:hover {
+      background: #3d8b40;
+      transform: translateY(-1px);
+    }
+
+    .semana-container {
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      border: 2px solid var(--verde-hcpa);
+      border-radius: 12px;
+      background: #1a1a1a;
+    }
+
+    .semana-titulo {
+      margin: -14px -16px 12px;
+      padding: 12px 16px;
+      border-bottom: 2px solid var(--amarelo-hcpa);
+      border-radius: 10px 10px 0 0;
+      background: linear-gradient(135deg, var(--verde-hcpa) 0%, #1f5a48 100%);
+      color: var(--amarelo-hcpa);
+      font-weight: bold;
+    }
+
+    .barra-segmentada-container {
+      display: grid;
+      grid-template-columns: minmax(170px, 230px) minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+      padding: 9px 0;
+      border-bottom: 1px solid #333;
+    }
+
+    .barra-segmentada-container:last-child {
+      border-bottom: none;
+    }
+
+    .barra-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--amarelo-hcpa);
+      font-weight: bold;
+    }
+
+    .barra-total {
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .barra-segmentada {
+      display: flex;
+      width: 100%;
+      height: 28px;
+      border-radius: 7px;
+      background: #333;
+    }
+
+    .barra-segmento {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      padding: 0 4px;
+      color: #fff;
+      font-size: 0.8em;
+      font-weight: bold;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .barra-segmento:first-child {
+      border-radius: 7px 0 0 7px;
+    }
+
+    .barra-segmento:last-child {
+      border-radius: 0 7px 7px 0;
+    }
+
+    .barra-segmento.agendar {
+      background: var(--vermelho);
+    }
+
+    .barra-segmento.agendados {
+      background: var(--azul);
+    }
+
+    .barra-segmento.preferencial {
+      background: var(--amarelo-hcpa);
+      color: var(--preto);
+      text-shadow: none;
+    }
+
+    .tooltip-mensal {
+      display: none;
+      position: absolute;
+      z-index: 5;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 9px;
+      border: 1px solid var(--verde-hcpa);
+      border-radius: 5px;
+      background: #0a0a0a;
+      color: #fff;
+      white-space: nowrap;
+      font-size: 0.9em;
+      text-shadow: none;
+    }
+
+    .barra-segmento:hover .tooltip-mensal {
+      display: block;
+    }
+
+    .legenda-mensal {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 12px;
+      padding: 12px 16px;
+      border: 1px solid #333;
+      border-radius: 8px;
+      background: #1a1a1a;
+    }
+
+    .legenda-texto {
+      color: #fff;
+    }
+
     /* ALERTAS */
     .alerta-inatividade {
       background: linear-gradient(135deg, #d70000 0%, #a00000 100%);
@@ -471,6 +661,16 @@ v3
       .historico-item {
         grid-template-columns: 1fr;
       }
+
+      .barra-segmentada-container {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .barra-label {
+        justify-content: flex-start;
+        gap: 12px;
+      }
     }
   </style>
   <script src="https://www.gstatic.com/firebasejs/9.21.0/firebase-app-compat.js"></script>
@@ -498,7 +698,7 @@ v3
         <div id="usuarioAtual" style="font-size: 0.9em; margin-top: 5px;">Usuário: --</div>
       </div>
       <div class="header-actions">
-        <button class="export-btn" onclick="exportarExcel()">📥 Exportar Excel</button>
+        <button class="export-btn" onclick="exportarExcelMelhorado()">📥 Exportar Excel</button>
         <button class="logout-btn" onclick="fazerLogout()">🚪 Sair</button>
       </div>
     </div>
@@ -507,10 +707,11 @@ v3
 
     <!-- ABAS -->
     <div class="abas-container">
-      <button class="aba-btn active" onclick="mudarAba('resumo')">📊 Resumo Geral</button>
-      <button class="aba-btn" onclick="mudarAba('tempo-real')">⚡ Tempo Real</button>
-      <button class="aba-btn" onclick="mudarAba('graficos')">📈 Gráficos</button>
-      <button class="aba-btn" onclick="mudarAba('historico')">📜 Histórico</button>
+      <button class="aba-btn active" onclick="mudarAba('resumo', this)">📊 Resumo Geral</button>
+      <button class="aba-btn" onclick="mudarAba('tempo-real', this)">⚡ Tempo Real</button>
+      <button class="aba-btn" onclick="mudarAba('graficos', this)">📈 Gráficos</button>
+      <button class="aba-btn" onclick="mudarAba('historico', this)">📜 Histórico</button>
+      <button class="aba-btn" onclick="mudarAba('historico-mensal', this)">📅 Histórico Mensal</button>
     </div>
 
     <!-- ABA 1: RESUMO GERAL (COMO O PRINT) -->
@@ -521,15 +722,16 @@ v3
           <thead>
             <tr>
               <th>Usuário</th>
-              <th class="numero">Qtde</th>
+              <th class="numero">Manhã</th>
+              <th class="numero">Tarde</th>
+              <th class="numero">Total</th>
               <th>Primeiro</th>
               <th>Último</th>
-              <th>Média Tempo</th>
               <th>Detalhes</th>
             </tr>
           </thead>
           <tbody id="tabelaResumo">
-            <tr><td colspan="6" class="msg-vazio">Carregando usuários...</td></tr>
+            <tr><td colspan="7" class="msg-vazio">Carregando usuários...</td></tr>
           </tbody>
         </table>
       </div>
@@ -592,41 +794,49 @@ v3
     <!-- ABA 4: HISTÓRICO -->
     <div id="abaHistorico" class="aba-conteudo">
       <div class="tabela-usuarios-container">
-        <div class="tabela-titulo">📜 Buscar Histórico de Atendimento</div>
-        <div style="padding: 20px; display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+        <div class="tabela-titulo">📜 Histórico de Atendimentos por Dia</div>
+        <div class="dia-selector-container">
           <div>
-            <label style="display: block; color: var(--amarelo-hcpa); margin-bottom: 5px; font-weight: bold;">👤 Usuário:</label>
-            <select id="filtroUsuarioHist" style="padding: 8px; border-radius: 6px; border: none; background: #333; color: var(--amarelo-hcpa);">
-              <option value="">Todos</option>
-            </select>
+            <label for="filtroDataHistorico">📅 Selecionar Data:</label>
+            <input type="date" id="filtroDataHistorico">
           </div>
-          <div>
-            <label style="display: block; color: var(--amarelo-hcpa); margin-bottom: 5px; font-weight: bold;">📅 Data:</label>
-            <input type="date" id="filtroDataHist" style="padding: 8px; border-radius: 6px; border: none; background: #333; color: var(--amarelo-hcpa);">
-          </div>
-          <div>
-            <label style="display: block; color: var(--amarelo-hcpa); margin-bottom: 5px; font-weight: bold;">📌 Tipo:</label>
-            <select id="filtroTipoHist" style="padding: 8px; border-radius: 6px; border: none; background: #333; color: var(--amarelo-hcpa);">
-              <option value="">Todos</option>
-              <option value="Agendar">Agendar</option>
-              <option value="Agendados">Realizar</option>
-              <option value="Preferencial">Preferencial</option>
-            </select>
-          </div>
-          <button onclick="buscarHistorico()" style="padding: 8px 20px; background: var(--verde-claro); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">🔍 Buscar</button>
+          <button onclick="carregarHistoricoData()">🔍 Carregar</button>
         </div>
       </div>
 
       <div class="tabela-usuarios-container" style="margin-top: 20px;">
-        <div class="tabela-titulo">📋 Resultados</div>
-        <div id="resultadosHistorico" style="padding: 20px;">
-          <div class="msg-vazio">Use os filtros acima para buscar</div>
-        </div>
+        <div class="tabela-titulo">📋 Atendentes por Turno</div>
+        <table>
+          <thead><tr><th>Usuário</th><th>Manhã</th><th>Tarde</th><th>Total</th><th>Primeiro</th><th>Último</th><th>Detalhes</th></tr></thead>
+          <tbody id="resultadosHistorico"><tr><td colspan="7" class="msg-vazio">Selecione uma data</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="abaHistoricoMensal" class="aba-conteudo">
+      <div class="mes-selector-container">
+        <label for="selectMesMensal">📅 Mês:</label>
+        <select id="selectMesMensal">
+          <option value="01">Janeiro</option><option value="02">Fevereiro</option>
+          <option value="03">Março</option><option value="04">Abril</option>
+          <option value="05">Maio</option><option value="06">Junho</option>
+          <option value="07">Julho</option><option value="08">Agosto</option>
+          <option value="09">Setembro</option><option value="10">Outubro</option>
+          <option value="11">Novembro</option><option value="12">Dezembro</option>
+        </select>
+        <label for="selectAnoMensal">📆 Ano:</label>
+        <select id="selectAnoMensal"></select>
+        <button onclick="carregarHistoricoMensal()">🔄 Carregar</button>
+      </div>
+      <div id="contenedorSemanaMensal"></div>
+      <div class="legenda-mensal">
+        <span class="legenda-texto">🔴 Agendamentos</span>
+        <span class="legenda-texto">🔵 Marcados</span>
+        <span class="legenda-texto">🟡 Preferencial e Documentos</span>
       </div>
     </div>
   </div>
 
-  <!-- MODAL HISTÓRICO -->
   <div id="modalHistorico" class="modal">
     <div class="modal-content">
       <span class="close" onclick="fecharModal()">&times;</span>
@@ -638,102 +848,69 @@ v3
   <script>
     const senhaChefiaCorreta = "chefe2025";
     let usuarioLogadoChefia = null;
+    let anoSelecionado = new Date().getFullYear();
     let atendimentosData = {};
     let usuariosAutorizados = [];
     let chartPorUsuario = null;
     let chartTipo = null;
 
     const firebaseConfig = {
-      apiKey: "AIzaSyAsuP9gO2sBOmzBet2b7ijljMgTsXo29lE",
-      authDomain: "painel-senhas-hcpa.firebaseapp.com",
-      databaseURL: "https://painel-senhas-hcpa-default-rtdb.firebaseio.com",
-      projectId: "painel-senhas-hcpa",
-      storageBucket: "painel-senhas-hcpa.firebasestorage.app",
-      messagingSenderId: "164117661743",
-      appId: "1:164117661743:web:c82a42d485af05ecd71eda",
-      measurementId: "G-92XCSNDE54"
+      apiKey: "AIzaSyA-D6KA5q9yWvZ3jvfmDGHhcCzQHE6_fsI",
+      authDomain: "painel-cionco.firebaseapp.com",
+      databaseURL: "https://painel-cionco-default-rtdb.firebaseio.com",
+      projectId: "painel-cionco",
+      storageBucket: "painel-cionco.firebasestorage.app",
+      messagingSenderId: "122538497975",
+      appId: "1:122538497975:web:0d468114197a58c9b13a32",
+      measurementId: "G-GPN63S5BW2"
     };
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    console.log("🔄 Inicializando Painel de Chefia...");
-
-    // CARREGAR ATENDIMENTOS E USUÁRIOS DO FIREBASE
+    // Carrega atendimentos e usuários autorizados do Cionco.
     function carregarAtendimentos() {
-      db.ref("atendimentos").once("value", snap => {
-        const dados = snap.val() || {};
-        console.log("📊 Dados do Firebase:", dados);
-        
-        atendimentosData = {};
-        usuariosAutorizados = [];
-
-        // Extrair usuários e seus atendimentos
-        for (let usuario in dados) {
-          if (dados[usuario] && typeof dados[usuario] === 'object') {
-            atendimentosData[usuario] = dados[usuario];
-            usuariosAutorizados.push(usuario);
-          }
-        }
-
-        console.log("✅ Usuários carregados:", usuariosAutorizados);
-        console.log("✅ Total de usuários:", usuariosAutorizados.length);
-        
-        atualizarSelectsUsuarios();
-        
-        if (usuarioLogadoChefia) {
-          atualizarResumo();
-          atualizarTempoReal();
-          atualizarGraficos();
-        }
-      }).catch(err => {
-        console.error("❌ Erro ao carregar atendimentos:", err);
-        alert("Erro ao carregar dados do Firebase!");
+      db.ref("atendimentos").on("value", snap => {
+        atendimentosData = snap.val() || {};
+        usuariosAutorizados = Object.keys(atendimentosData)
+          .filter(usuario => atendimentosData[usuario] && typeof atendimentosData[usuario] === "object");
+        atualizarRelatorioVisivel();
+      }, err => {
+        console.error("Erro ao carregar atendimentos do Cionco:", err);
+        document.getElementById("tabelaResumo").innerHTML =
+          '<tr><td colspan="7" class="msg-vazio">Não foi possível carregar os atendimentos.</td></tr>';
       });
     }
 
-    // Carregar atendimentos ao iniciar
     carregarAtendimentos();
 
-    // Sincronizar em tempo real
-    db.ref("atendimentos").on("value", snap => {
-      const dados = snap.val() || {};
-      atendimentosData = {};
-      usuariosAutorizados = [];
-
-      for (let usuario in dados) {
-        if (dados[usuario] && typeof dados[usuario] === 'object') {
-          atendimentosData[usuario] = dados[usuario];
-          usuariosAutorizados.push(usuario);
-        }
-      }
-
-      if (usuarioLogadoChefia) {
-        atualizarResumo();
-        atualizarTempoReal();
+    function atualizarRelatorioVisivel() {
+      if (!usuarioLogadoChefia) return;
+      atualizarResumo();
+      atualizarTempoReal();
+      if (document.getElementById("abaGraficos").classList.contains("active")) {
         atualizarGraficos();
-        verificarInatividade();
       }
-    });
+      if (document.getElementById("abaHistoricoMensal").classList.contains("active")) {
+        carregarHistoricoMensal();
+      }
+    }
 
     function fazerLogin() {
       const usuario = document.getElementById("usuarioLogin").value.trim().toLowerCase();
       const senha = document.getElementById("senhaLogin").value;
       const msg = document.getElementById("msgLogin");
 
-      console.log("🔐 Tentativa de login:", usuario);
-      console.log("📝 Usuários autorizados:", usuariosAutorizados);
-
-      if (usuariosAutorizados.includes(usuario) && senha === senhaChefiaCorreta) {
+      const usuarioAutorizado = usuariosAutorizados.includes(usuario);
+      if (usuarioAutorizado && senha === senhaChefiaCorreta) {
         usuarioLogadoChefia = usuario;
         document.getElementById("loginContainer").style.display = "none";
         document.getElementById("painelContainer").style.display = "block";
         document.getElementById("usuarioAtual").textContent = `👤 Usuário: ${usuarioLogadoChefia}`;
         msg.textContent = "";
         
-        console.log("✅ Login bem-sucedido:", usuario);
-        
         setTimeout(() => {
+          inicializarSelectoresHistoricoMensal();
           atualizarResumo();
           atualizarTempoReal();
           atualizarGraficos();
@@ -742,7 +919,6 @@ v3
       }
 
       msg.textContent = "❌ Usuário ou senha incorretos!";
-      console.log("❌ Login falhou!");
     }
 
     function fazerLogout() {
@@ -753,7 +929,7 @@ v3
       document.getElementById("senhaLogin").value = "";
     }
 
-    function mudarAba(aba) {
+    function mudarAba(aba, botao) {
       document.querySelectorAll(".aba-conteudo").forEach(el => el.classList.remove("active"));
       document.querySelectorAll(".aba-btn").forEach(el => el.classList.remove("active"));
 
@@ -763,439 +939,446 @@ v3
         abaElement.classList.add("active");
       }
       
-      event.target.classList.add("active");
+      botao.classList.add("active");
 
       if (aba === "resumo") atualizarResumo();
       if (aba === "tempo-real") atualizarTempoReal();
       if (aba === "graficos") atualizarGraficos();
+      if (aba === "historico-mensal") carregarHistoricoMensal();
     }
 
-    function atualizarSelectsUsuarios() {
-      const select = document.getElementById("filtroUsuarioHist");
-      if (select) {
-        select.innerHTML = '<option value="">Todos</option>';
-        usuariosAutorizados.forEach(u => {
-          select.innerHTML += `<option value="${u}">${u}</option>`;
-        });
+    function inicializarSelectoresHistoricoMensal() {
+      const agora = new Date();
+      document.getElementById("selectMesMensal").value = String(agora.getMonth() + 1).padStart(2, "0");
+      const selectAno = document.getElementById("selectAnoMensal");
+      selectAno.replaceChildren();
+      for (let ano = agora.getFullYear() - 5; ano <= agora.getFullYear() + 1; ano++) {
+        const option = document.createElement("option");
+        option.value = String(ano);
+        option.textContent = String(ano);
+        selectAno.appendChild(option);
       }
+      selectAno.value = String(agora.getFullYear());
+      document.getElementById("filtroDataHistorico").value = dataLocal(Date.now());
     }
 
     function atualizarResumo() {
-      const agora = new Date();
-      const hojeStr = agora.toISOString().slice(0, 10);
       const tbody = document.getElementById("tabelaResumo");
       tbody.innerHTML = "";
-
-      const usuariosStats = {};
-
-      for (let usuario in atendimentosData) {
-        const atendimentosObj = atendimentosData[usuario];
-        const atendimentos = Object.values(atendimentosObj).filter(a => a && typeof a === 'object');
-        const hoje = atendimentos.filter(a => {
-          const dataAtend = new Date(a.timestamp).toISOString().slice(0, 10);
-          return dataAtend === hojeStr;
-        });
-
-        if (hoje.length === 0) continue;
-
-        hoje.sort((a, b) => a.timestamp - b.timestamp);
-
-        let tempos = [];
-        for (let i = 1; i < hoje.length; i++) {
-          tempos.push(hoje[i].timestamp - hoje[i - 1].timestamp);
-        }
-
-        const tempoMedio = tempos.length ? formatTempo(Math.round(tempos.reduce((a, b) => a + b) / tempos.length / 1000)) : "--";
-
-        usuariosStats[usuario] = {
-          total: hoje.length,
-          primeiro: new Date(hoje[0].timestamp).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
-          ultimo: new Date(hoje[hoje.length - 1].timestamp).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
-          tempoMedio,
-          atendimentos: hoje
+      const hoje = obterAtendimentos().filter(a => dataLocal(a.timestamp) === dataLocal(Date.now()));
+      const usuarios = new Map();
+      hoje.forEach(a => {
+        if (!usuarios.has(a.usuario)) usuarios.set(a.usuario, []);
+        usuarios.get(a.usuario).push(a);
+      });
+      const resumo = [...usuarios.entries()].map(([usuario, registros]) => {
+        registros.sort((a, b) => a.timestamp - b.timestamp);
+        const manha = registros.filter(a => definirTurno(a.timestamp) === "MANHÃ");
+        const tarde = registros.filter(a => definirTurno(a.timestamp) === "TARDE");
+        return {
+          usuario,
+          manha: contarAtendimentosValidos(manha),
+          tarde: contarAtendimentosValidos(tarde),
+          total: contarAtendimentosValidos(registros),
+          primeiro: new Date(registros[0].timestamp).toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}),
+          ultimo: new Date(registros.at(-1).timestamp).toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}),
+          registros
         };
-      }
-
-      const usuarios = Object.keys(usuariosStats).sort((a, b) => usuariosStats[b].total - usuariosStats[a].total);
-
-      if (usuarios.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="msg-vazio">Nenhum atendimento hoje</td></tr>';
+      }).sort((a, b) => b.total - a.total);
+      if (!resumo.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="msg-vazio">Nenhum atendimento hoje</td></tr>';
         return;
       }
 
-      usuarios.forEach(usuario => {
-        const stats = usuariosStats[usuario];
+      resumo.forEach(stats => {
         const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${usuario}</td>
-          <td class="numero">${stats.total}</td>
-          <td>${stats.primeiro}</td>
-          <td>${stats.ultimo}</td>
-          <td><span class="tempo-badge">${stats.tempoMedio}</span></td>
-          <td><button class="btn-ver" onclick="abrirHistoricoUsuario('${usuario}', '${btoa(JSON.stringify(stats.atendimentos))}')">Ver</button></td>
-        `;
+        const cells = [stats.usuario, stats.manha, stats.tarde, stats.total, stats.primeiro, stats.ultimo];
+        cells.forEach((value, index) => {
+          const td = document.createElement("td");
+          td.textContent = value;
+          if (index > 0 && index < 4) td.className = "numero";
+          tr.appendChild(td);
+        });
+        const detalhes = document.createElement("td");
+        const botao = document.createElement("button");
+        botao.className = "btn-ver";
+        botao.textContent = "Ver";
+        botao.addEventListener("click", () => abrirHistoricoUsuario(stats.usuario, stats.registros));
+        detalhes.appendChild(botao);
+        tr.appendChild(detalhes);
         tbody.appendChild(tr);
       });
     }
 
-    function abrirHistoricoUsuario(usuario, atendimentosBase64) {
-      try {
-        const atendimentos = JSON.parse(atob(atendimentosBase64));
-        const modal = document.getElementById("modalHistorico");
-        const titulo = document.getElementById("modalTitulo");
-        const conteudo = document.getElementById("modalConteudo");
+    function obterAtendimentos() {
+      return Object.entries(atendimentosData)
+        .flatMap(([usuario, registros]) => Object.values(registros || {}).map(registro => ({...registro, usuario})))
+        .filter(registro => registro && typeof registro === "object" && Number(registro.timestamp) > 0 && Number.isFinite(Number(registro.timestamp)))
+        .map(registro => ({...registro, timestamp: Number(registro.timestamp)}));
+    }
 
-        titulo.textContent = `📊 Histórico - ${usuario}`;
-        conteudo.innerHTML = "";
+    function dataLocal(timestamp) {
+      return new Date(timestamp).toISOString().slice(0, 10);
+    }
 
-        atendimentos.forEach(a => {
-          const data = new Date(a.timestamp);
-          const hora = data.toLocaleTimeString("pt-BR");
-          const dataStr = data.toLocaleDateString("pt-BR");
-          const tipoClass = a.tipo === "Agendar" ? "status-agendar" : 
-                           a.tipo === "Agendados" ? "status-realizar" : "status-preferencial";
+    function rotuloTipo(tipo) {
+      return {
+        Agendar: "Agendamentos",
+        Agendados: "Marcados",
+        Preferencial: "Preferencial e Documentos"
+      }[tipo] || tipo || "—";
+    }
 
-          const div = document.createElement("div");
-          div.className = "historico-item";
-          div.innerHTML = `
-            <div class="historico-item-info">
-              <div class="historico-item-label">Data</div>
-              <div class="historico-item-valor">${dataStr}</div>
-            </div>
-            <div class="historico-item-info">
-              <div class="historico-item-label">Hora</div>
-              <div class="historico-item-valor">${hora}</div>
-            </div>
-            <div class="historico-item-info">
-              <div class="historico-item-label">Tipo</div>
-              <div class="historico-item-valor ${tipoClass}">${a.tipo}</div>
-            </div>
-            <div class="historico-item-info">
-              <div class="historico-item-label">Senha</div>
-              <div class="historico-item-valor">${a.senha}</div>
-            </div>
-            <div class="historico-item-info">
-              <div class="historico-item-label">Guichê</div>
-              <div class="historico-item-valor">${a.guiche}</div>
-            </div>
-          `;
-          conteudo.appendChild(div);
-        });
+    function classeTipo(tipo) {
+      return tipo === "Agendar" ? "status-agendar" :
+        tipo === "Agendados" ? "status-realizar" : "status-preferencial";
+    }
 
-        modal.style.display = "block";
-      } catch (err) {
-        console.error("❌ Erro ao abrir histórico:", err);
-        alert("Erro ao carregar histórico!");
+    function definirTurno(timestamp) {
+      const minutos = new Date(timestamp).getHours() * 60 + new Date(timestamp).getMinutes();
+      if (minutos >= 450 && minutos <= 750) return "MANHÃ";
+      if (minutos >= 751 && minutos <= 1200) return "TARDE";
+      return "FORA";
+    }
+
+    function contarAtendimentosValidos(lista) {
+      if (!lista || !lista.length) return 0;
+      const ordenada = [...lista].sort((a, b) => a.timestamp - b.timestamp);
+      let total = 1;
+      let anterior = ordenada[0];
+      for (let i = 1; i < ordenada.length; i++) {
+        const atual = ordenada[i];
+        const intervalo = atual.timestamp - anterior.timestamp;
+        if (atual.usuario !== anterior.usuario || atual.tipo !== anterior.tipo) {
+          total++;
+        } else if (atual.senha !== anterior.senha && intervalo >= 15000) {
+          total++;
+        } else if (atual.senha === anterior.senha) {
+          continue;
+        }
+        anterior = atual;
       }
+      return total;
+    }
+
+    function carregarHistoricoData() {
+      const dataSelecionada = document.getElementById("filtroDataHistorico").value;
+      const tbody = document.getElementById("resultadosHistorico");
+      if (!dataSelecionada) {
+        alert("Por favor, selecione uma data!");
+        return;
+      }
+      tbody.replaceChildren();
+      const registros = obterAtendimentos().filter(a => dataLocal(a.timestamp) === dataSelecionada);
+      const usuarios = new Map();
+      registros.forEach(a => {
+        if (!usuarios.has(a.usuario)) usuarios.set(a.usuario, []);
+        usuarios.get(a.usuario).push(a);
+      });
+      const resumo = [...usuarios.entries()].map(([usuario, chamadas]) => {
+        chamadas.sort((a, b) => a.timestamp - b.timestamp);
+        const manha = chamadas.filter(a => definirTurno(a.timestamp) === "MANHÃ");
+        const tarde = chamadas.filter(a => definirTurno(a.timestamp) === "TARDE");
+        return {
+          usuario, chamadas,
+          manha: contarAtendimentosValidos(manha),
+          tarde: contarAtendimentosValidos(tarde),
+          total: contarAtendimentosValidos(chamadas),
+          primeiro: new Date(chamadas[0].timestamp).toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}),
+          ultimo: new Date(chamadas.at(-1).timestamp).toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"})
+        };
+      }).sort((a, b) => b.total - a.total);
+      if (!resumo.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="msg-vazio">Nenhum atendimento para esta data</td></tr>';
+        return;
+      }
+      resumo.forEach(stats => {
+        const tr = document.createElement("tr");
+        [stats.usuario, stats.manha, stats.tarde, stats.total, stats.primeiro, stats.ultimo].forEach((value, index) => {
+          const td = document.createElement("td");
+          td.textContent = value;
+          if (index > 0 && index < 4) td.className = "numero";
+          tr.appendChild(td);
+        });
+        const td = document.createElement("td");
+        const botao = document.createElement("button");
+        botao.className = "btn-ver";
+        botao.textContent = "Ver";
+        botao.addEventListener("click", () => abrirHistoricoUsuario(stats.usuario, stats.chamadas));
+        td.appendChild(botao);
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function abrirHistoricoUsuario(usuario, chamadas) {
+      document.getElementById("modalTitulo").textContent = `📊 Histórico - ${usuario}`;
+      const conteudo = document.getElementById("modalConteudo");
+      conteudo.replaceChildren();
+      chamadas.forEach(chamada => {
+        const item = document.createElement("div");
+        item.className = "historico-item";
+        [
+          ["Data", new Date(chamada.timestamp).toLocaleDateString("pt-BR")],
+          ["Hora", new Date(chamada.timestamp).toLocaleTimeString("pt-BR")],
+          ["Tipo", rotuloTipo(chamada.tipo)],
+          ["Senha", chamada.senha || "—"],
+          ["Guichê", chamada.guiche || "—"]
+        ].forEach(([rotulo, valor], index) => {
+          const info = document.createElement("div");
+          info.className = "historico-item-info";
+          const label = document.createElement("div");
+          label.className = "historico-item-label";
+          label.textContent = rotulo;
+          const texto = document.createElement("div");
+          texto.className = `historico-item-valor${index === 2 ? ` ${classeTipo(chamada.tipo)}` : ""}`;
+          texto.textContent = valor;
+          info.append(label, texto);
+          item.appendChild(info);
+        });
+        conteudo.appendChild(item);
+      });
+      document.getElementById("modalHistorico").style.display = "block";
     }
 
     function fecharModal() {
       document.getElementById("modalHistorico").style.display = "none";
     }
 
-    window.onclick = function(event) {
-      const modal = document.getElementById("modalHistorico");
-      if (event.target === modal) {
-        modal.style.display = "none";
-      }
-    }
-
-    function buscarHistorico() {
-      const usuario = document.getElementById("filtroUsuarioHist").value.toLowerCase();
-      const data = document.getElementById("filtroDataHist").value;
-      const tipo = document.getElementById("filtroTipoHist").value;
-
-      const resultados = document.getElementById("resultadosHistorico");
-      resultados.innerHTML = "";
-
-      let todosAtendimentos = [];
-
-      for (let usu in atendimentosData) {
-        if (usuario && usu !== usuario) continue;
-
-        const atendimentosObj = atendimentosData[usu];
-        const atendimentos = Object.values(atendimentosObj).filter(a => a && typeof a === 'object');
-        
-        atendimentos.forEach(a => {
-          const dataAtend = new Date(a.timestamp).toISOString().slice(0, 10);
-          
-          if (data && dataAtend !== data) return;
-          if (tipo && a.tipo !== tipo) return;
-
-          todosAtendimentos.push({...a, usuario: usu});
-        });
-      }
-
-      todosAtendimentos.sort((a, b) => b.timestamp - a.timestamp);
-
-      if (todosAtendimentos.length === 0) {
-        resultados.innerHTML = '<div class="msg-vazio">Nenhum resultado encontrado</div>';
-        return;
-      }
-
-      const div = document.createElement("div");
-      div.className = "historico-items";
-
-      todosAtendimentos.forEach(a => {
-        const data = new Date(a.timestamp);
-        const hora = data.toLocaleTimeString("pt-BR");
-        const dataStr = data.toLocaleDateString("pt-BR");
-        const tipoClass = a.tipo === "Agendar" ? "status-agendar" : 
-                         a.tipo === "Agendados" ? "status-realizar" : "status-preferencial";
-
-        const item = document.createElement("div");
-        item.className = "historico-item";
-        item.innerHTML = `
-          <div class="historico-item-info">
-            <div class="historico-item-label">Usuário</div>
-            <div class="historico-item-valor">${a.usuario}</div>
-          </div>
-          <div class="historico-item-info">
-            <div class="historico-item-label">Data/Hora</div>
-            <div class="historico-item-valor">${dataStr} ${hora}</div>
-          </div>
-          <div class="historico-item-info">
-            <div class="historico-item-label">Tipo | Senha | Guichê</div>
-            <div class="historico-item-valor ${tipoClass}">${a.tipo} | ${a.senha} | ${a.guiche}</div>
-          </div>
-        `;
-        div.appendChild(item);
-      });
-
-      resultados.appendChild(div);
-    }
+    window.addEventListener("click", event => {
+      if (event.target === document.getElementById("modalHistorico")) fecharModal();
+    });
 
     function atualizarTempoReal() {
       const agora = new Date();
-      const hojeStr = agora.toISOString().slice(0, 10);
-
-      let todosAtendimentos = [];
+      const hoje = dataLocal(Date.now());
+      const inicioMes = new Date(agora.getFullYear(), agora.getMonth(), 1).toISOString().slice(0, 10);
+      const chamadas = obterAtendimentos();
+      const usuarios = new Set();
+      const tempos = [];
       let totalHoje = 0;
       let totalMes = 0;
-      let usuariosAtivosList = new Set();
-      let tempos = [];
-
-      for (let usuario in atendimentosData) {
-        const atendimentosObj = atendimentosData[usuario];
-        const atendimentos = Object.values(atendimentosObj).filter(a => a && typeof a === 'object');
-        
-        atendimentos.forEach(a => {
-          const dataAtend = new Date(a.timestamp).toISOString().slice(0, 10);
-
-          if (dataAtend === hojeStr) totalHoje++;
-
-          const dataObj = new Date(a.timestamp);
-          if (dataObj.getMonth() === agora.getMonth() && dataObj.getFullYear() === agora.getFullYear()) {
-            totalMes++;
-          }
-
-          usuariosAtivosList.add(usuario);
-          todosAtendimentos.push({...a, usuario});
-
-          if (atendimentos.length > 1) {
-            const idx = atendimentos.indexOf(a);
-            if (idx > 0) {
-              tempos.push(a.timestamp - atendimentos[idx - 1].timestamp);
-            }
-          }
+      Object.entries(atendimentosData).forEach(([usuario, registros]) => {
+        const lista = Object.values(registros || {}).filter(a => a && Number(a.timestamp) > 0)
+          .map(a => ({...a, usuario, timestamp: Number(a.timestamp)})).sort((a, b) => a.timestamp - b.timestamp);
+        const deHoje = lista.filter(a => dataLocal(a.timestamp) === hoje);
+        const doMes = lista.filter(a => {
+          const data = dataLocal(a.timestamp);
+          return data >= inicioMes && data <= hoje;
         });
-      }
+        totalHoje += contarAtendimentosValidos(deHoje);
+        totalMes += contarAtendimentosValidos(doMes);
+        if (deHoje.length) usuarios.add(usuario);
+        for (let i = 1; i < lista.length; i++) tempos.push(lista[i].timestamp - lista[i - 1].timestamp);
+      });
 
       document.getElementById("totalHoje").textContent = totalHoje;
       document.getElementById("totalMes").textContent = totalMes;
-      document.getElementById("usuariosAtivos").textContent = usuariosAtivosList.size;
-
-      const tempoMediaSeg = tempos.length ? Math.round(tempos.reduce((a, b) => a + b, 0) / tempos.length / 1000) : 0;
-      document.getElementById("tempoMedio").textContent = formatTempo(tempoMediaSeg);
+      document.getElementById("usuariosAtivos").textContent = usuarios.size;
+      const mediaSegundos = tempos.length
+        ? Math.round(tempos.reduce((soma, intervalo) => soma + intervalo, 0) / tempos.length / 1000)
+        : 0;
+      document.getElementById("tempoMedio").textContent = formatTempo(mediaSegundos);
 
       const tbody = document.getElementById("tabelaTempoReal");
-      tbody.innerHTML = "";
-
-      if (todosAtendimentos.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="msg-vazio">Nenhum atendimento encontrado</td></tr>';
+      tbody.replaceChildren();
+      if (!chamadas.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="msg-vazio">Nenhum atendimento</td></tr>';
         return;
       }
 
-      todosAtendimentos.sort((a, b) => b.timestamp - a.timestamp);
-      todosAtendimentos.slice(0, 20).forEach(a => {
-        const hora = new Date(a.timestamp).toLocaleTimeString("pt-BR");
-        const tipoClass = a.tipo === "Agendar" ? "status-agendar" : 
-                         a.tipo === "Agendados" ? "status-realizar" : "status-preferencial";
-        
+      chamadas.sort((a, b) => b.timestamp - a.timestamp).slice(0, 20).forEach(chamada => {
         const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${hora}</td>
-          <td>${a.usuario}</td>
-          <td><span style="color: ${tipoClass === 'status-agendar' ? '#d70000' : tipoClass === 'status-realizar' ? '#0074d9' : '#ffe900'}; font-weight: bold;">${a.tipo}</span></td>
-          <td>${a.senha}</td>
-          <td>${a.guiche}</td>
-        `;
+        const hora = new Date(chamada.timestamp).toLocaleTimeString("pt-BR");
+        const valores = [hora, chamada.usuario, rotuloTipo(chamada.tipo), chamada.senha || "—", chamada.guiche || "—"];
+        valores.forEach((valor, index) => {
+          const td = document.createElement("td");
+          td.textContent = valor;
+          if (index === 2) td.classList.add(classeTipo(chamada.tipo));
+          tr.appendChild(td);
+        });
         tbody.appendChild(tr);
       });
     }
 
     function atualizarGraficos() {
-      const agora = new Date();
-      const hojeStr = agora.toISOString().slice(0, 10);
-
-      const usuariosStats = {};
-      let agendar = 0, realizar = 0, preferencial = 0;
-
-      for (let usuario in atendimentosData) {
-        const atendimentosObj = atendimentosData[usuario];
-        const atendimentos = Object.values(atendimentosObj).filter(a => a && typeof a === 'object');
-        const hoje = atendimentos.filter(a => new Date(a.timestamp).toISOString().slice(0, 10) === hojeStr);
-
-        if (hoje.length === 0) continue;
-
-        const totalAgendar = hoje.filter(a => a.tipo === "Agendar").length;
-        const totalRealizar = hoje.filter(a => a.tipo === "Agendados").length;
-        const totalPreferencial = hoje.filter(a => a.tipo === "Preferencial").length;
-
-        agendar += totalAgendar;
-        realizar += totalRealizar;
-        preferencial += totalPreferencial;
-
-        usuariosStats[usuario] = hoje.length;
-      }
-
-      // Gráfico por usuário
-      const usuarios = Object.keys(usuariosStats);
-      const totais = usuarios.map(u => usuariosStats[u]);
-
+      const hoje = obterAtendimentos().filter(a => dataLocal(a.timestamp) === dataLocal(Date.now()));
+      const porUsuario = new Map();
+      const porTipo = { Agendar: 0, Agendados: 0, Preferencial: 0 };
+      const porUsuarioList = new Map();
+      hoje.forEach(chamada => {
+        if (!porUsuarioList.has(chamada.usuario)) porUsuarioList.set(chamada.usuario, []);
+        porUsuarioList.get(chamada.usuario).push(chamada);
+        if (Object.prototype.hasOwnProperty.call(porTipo, chamada.tipo)) porTipo[chamada.tipo]++;
+      });
+      porUsuarioList.forEach((lista, usuario) => porUsuario.set(usuario, contarAtendimentosValidos(lista)));
+      const labelsUsuario = [...porUsuario.keys()].sort();
       const ctxUsuario = document.getElementById("graficoPorUsuario").getContext("2d");
       if (chartPorUsuario) chartPorUsuario.destroy();
-      
       chartPorUsuario = new Chart(ctxUsuario, {
-        type: 'bar',
+        type: "bar",
         data: {
-          labels: usuarios,
+          labels: labelsUsuario,
           datasets: [{
-            label: 'Atendimentos',
-            data: totais,
-            backgroundColor: usuarios.map((_, i) => {
-              const cores = ['#d70000', '#0074d9', '#4CAF50', '#ff9800', '#9c27b0', '#00bcd4'];
-              return cores[i % cores.length];
-            }),
-            borderRadius: 8,
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: true,
-          plugins: {
-            legend: { display: false }
-          },
-          scales: {
-            y: { beginAtZero: true }
-          }
-        }
-      });
-
-      // Gráfico por tipo
-      const ctxTipo = document.getElementById("graficoTipo").getContext("2d");
-      if (chartTipo) chartTipo.destroy();
-      
-      chartTipo = new Chart(ctxTipo, {
-        type: 'doughnut',
-        data: {
-          labels: ['Agendar', 'Realizar', 'Preferencial'],
-          datasets: [{
-            data: [agendar, realizar, preferencial],
-            backgroundColor: ['#d70000', '#0074d9', '#ffe900'],
-            borderColor: '#1a1a1a',
+            label: "Atendimentos",
+            data: labelsUsuario.map(usuario => porUsuario.get(usuario)),
+            backgroundColor: "rgba(76, 175, 80, 0.7)",
+            borderColor: "#4CAF50",
             borderWidth: 2
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: true,
-          plugins: {
-            legend: { position: 'bottom' }
-          }
-        }
-      });
-    }
-
-    function verificarInatividade() {
-      const agora = new Date();
-      const alertaDiv = document.getElementById("alertaInatividade");
-      let inativos = [];
-
-      for (let usuario in atendimentosData) {
-        const atendimentosObj = atendimentosData[usuario];
-        if (!atendimentosObj || typeof atendimentosObj !== 'object') continue;
-
-        const atendimentos = Object.values(atendimentosObj).filter(a => a && typeof a === 'object');
-        if (atendimentos.length === 0) continue;
-
-        const ultimoAtendimento = atendimentos[atendimentos.length - 1];
-        const tempoDecorrido = agora.getTime() - ultimoAtendimento.timestamp;
-        const minutos = Math.floor(tempoDecorrido / 60000);
-
-        if (minutos > 30) {
-          inativos.push(`${usuario} (${minutos}min)`);
-        }
-      }
-
-      if (inativos.length > 0) {
-        alertaDiv.innerHTML = `⚠️ <strong>Atenção!</strong> Inativos: ${inativos.join(", ")}`;
-        alertaDiv.style.display = "block";
-      } else {
-        alertaDiv.style.display = "none";
-      }
-    }
-
-    function exportarExcel() {
-      const agora = new Date();
-      const data = agora.toLocaleDateString("pt-BR");
-
-      let workbook = XLSX.utils.book_new();
-
-      // Resumo
-      const resumo = [
-        ["PAINEL DE CHEFIA - RESUMO"],
-        ["Data", data],
-        [],
-        ["Usuário", "Qtde", "Primeiro", "Último", "Tempo Médio"]
-      ];
-
-      document.querySelectorAll("#tabelaResumo tr").forEach(tr => {
-        const cells = tr.querySelectorAll("td");
-        if (cells.length === 6) {
-          resumo.push([
-            cells[0].textContent,
-            cells[1].textContent,
-            cells[2].textContent,
-            cells[3].textContent,
-            cells[4].textContent
-          ]);
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
         }
       });
 
-      const wsResumo = XLSX.utils.aoa_to_sheet(resumo);
-      XLSX.utils.book_append_sheet(workbook, wsResumo, "Resumo");
-
-      XLSX.writeFile(workbook, `Painel_Chefia_${agora.getDate()}-${agora.getMonth()+1}.xlsx`);
-      alert("✅ Excel exportado!");
+      const ctxTipo = document.getElementById("graficoTipo").getContext("2d");
+      if (chartTipo) chartTipo.destroy();
+      chartTipo = new Chart(ctxTipo, {
+        type: "doughnut",
+        data: {
+          labels: ["Agendamentos", "Marcados", "Preferencial e Documentos"],
+          datasets: [{
+            data: [porTipo.Agendar, porTipo.Agendados, porTipo.Preferencial],
+            backgroundColor: ["#d70000", "#0074d9", "#ffe900"],
+            borderColor: "#1a1a1a",
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
     }
 
     function formatTempo(segundos) {
-      if (segundos < 60) return segundos + "s";
-      if (segundos < 3600) return (segundos / 60).toFixed(1) + "min";
-      return (segundos / 3600).toFixed(2) + "h";
+      if (!segundos) return "--";
+      const horas = Math.floor(segundos / 3600);
+      const minutos = Math.floor((segundos % 3600) / 60);
+      const segs = segundos % 60;
+      if (horas > 0) return `${horas}h ${minutos}m`;
+      if (minutos > 0) return `${minutos}m ${segs}s`;
+      return `${segs}s`;
     }
 
-    // Atualizar a cada 5 segundos
-    setInterval(() => {
-      if (usuarioLogadoChefia) {
-        atualizarResumo();
-        verificarInatividade();
+    function carregarHistoricoMensal() {
+      const mes = document.getElementById("selectMesMensal").value;
+      const ano = Number(document.getElementById("selectAnoMensal").value);
+      anoSelecionado = ano;
+      const chamadas = obterAtendimentos().filter(a => {
+        const data = new Date(a.timestamp);
+        return data.getMonth() + 1 === Number(mes) && data.getFullYear() === ano;
+      });
+      const diasNoMes = new Date(ano, Number(mes), 0).getDate();
+      const semanas = [];
+      let dias = [];
+      for (let dia = 1; dia <= diasNoMes; dia++) {
+        dias.push(dia);
+        if (new Date(ano, Number(mes) - 1, dia).getDay() === 0 || dia === diasNoMes) {
+          semanas.push(dias);
+          dias = [];
+        }
       }
+
+      const container = document.getElementById("contenedorSemanaMensal");
+      container.replaceChildren();
+      if (!chamadas.length) {
+        container.innerHTML = '<div class="msg-vazio">Nenhum atendimento encontrado para este mês</div>';
+        return;
+      }
+      semanas.forEach((diasSemana, index) => {
+        const semana = document.createElement("div");
+        semana.className = "semana-container";
+        const titulo = document.createElement("div");
+        titulo.className = "semana-titulo";
+        titulo.textContent = `Semana ${index + 1} (${diasSemana[0]} a ${diasSemana.at(-1)} de ${new Date(ano, Number(mes) - 1, 1).toLocaleDateString("pt-BR", {month:"short"})})`;
+        semana.appendChild(titulo);
+        diasSemana.forEach(dia => {
+          const data = `${ano}-${mes}-${String(dia).padStart(2, "0")}`;
+          const doDia = chamadas.filter(a => dataLocal(a.timestamp) === data);
+          const totais = ["Agendar", "Agendados", "Preferencial"].map(tipo =>
+            contarAtendimentosValidos(doDia.filter(a => a.tipo === tipo))
+          );
+          const total = totais.reduce((soma, valor) => soma + valor, 0);
+          if (!total) return;
+          const linha = document.createElement("div");
+          linha.className = "barra-segmentada-container";
+          const label = document.createElement("div");
+          label.className = "barra-label";
+          const diaSemana = new Date(ano, Number(mes) - 1, dia).toLocaleDateString("pt-BR", {weekday:"short"}).toUpperCase();
+          label.innerHTML = `<span>${diaSemana} ${dia}/${mes}</span><span class="barra-total">Total: ${total}</span>`;
+          linha.appendChild(label);
+          const barra = document.createElement("div");
+          barra.className = "barra-segmentada";
+          ["agendar", "agendados", "preferencial"].forEach((classe, i) => {
+            if (!totais[i]) return;
+            const segmento = document.createElement("div");
+            segmento.className = `barra-segmento ${classe}`;
+            segmento.style.width = `${totais[i] / total * 100}%`;
+            segmento.textContent = String(totais[i]);
+            const tooltip = document.createElement("div");
+            tooltip.className = "tooltip-mensal";
+            tooltip.textContent = `${rotuloTipo(["Agendar", "Agendados", "Preferencial"][i])}: ${totais[i]}`;
+            segmento.appendChild(tooltip);
+            barra.appendChild(segmento);
+          });
+          linha.appendChild(barra);
+          semana.appendChild(linha);
+        });
+        container.appendChild(semana);
+      });
+    }
+
+    function exportarExcelMelhorado() {
+      const agora = new Date();
+      const workbook = XLSX.utils.book_new();
+      const todos = obterAtendimentos();
+      const ano = agora.getFullYear();
+      const hoje = dataLocal(Date.now());
+      const resumo = [["RESUMO GERAL"], [], ["Período", "Total"], ["Hoje", 0], ["Este Mês", 0], ["Este Ano", 0]];
+      let totalHoje = 0, totalMes = 0, totalAno = 0;
+      Object.entries(atendimentosData).forEach(([usuario]) => {
+        const lista = todos.filter(a => a.usuario === usuario);
+        totalHoje += contarAtendimentosValidos(lista.filter(a => dataLocal(a.timestamp) === hoje));
+        totalMes += contarAtendimentosValidos(lista.filter(a => {
+          const d = new Date(a.timestamp);
+          return d.getMonth() === agora.getMonth() && d.getFullYear() === ano;
+        }));
+        totalAno += contarAtendimentosValidos(lista.filter(a => new Date(a.timestamp).getFullYear() === ano));
+      });
+      resumo[3][1] = totalHoje; resumo[4][1] = totalMes; resumo[5][1] = totalAno;
+      XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(resumo), "Geral");
+      for (let mes = 0; mes < 12; mes++) {
+        const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+        const dados = [["MANHÃ"], ["Usuário", ...Array.from({length:diasNoMes}, (_, i) => i + 1)]];
+        const usuarios = Object.keys(atendimentosData);
+        ["MANHÃ", "TARDE"].forEach((turno, indice) => {
+          if (indice) dados.push([], ["TARDE"], ["Usuário", ...Array.from({length:diasNoMes}, (_, i) => i + 1)]);
+          usuarios.forEach(usuario => {
+            const lista = todos.filter(a => a.usuario === usuario);
+            dados.push([usuario, ...Array.from({length:diasNoMes}, (_, i) => {
+              const dia = `${ano}-${String(mes + 1).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`;
+              return contarAtendimentosValidos(lista.filter(a => dataLocal(a.timestamp) === dia && definirTurno(a.timestamp) === turno));
+            })]);
+          });
+        });
+        const nomeMes = new Date(ano, mes, 1).toLocaleDateString("pt-BR", {month:"long"});
+        XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(dados), nomeMes.slice(0, 31));
+      }
+      XLSX.writeFile(workbook, `relatorio_${agora.getDate()}-${agora.getMonth()+1}-${anoSelecionado}.xlsx`);
+    }
+
+    setInterval(() => {
+      if (usuarioLogadoChefia) atualizarRelatorioVisivel();
     }, 5000);
 
     document.getElementById("usuarioLogin").focus();
-    document.getElementById("filtroDataHist").valueAsDate = new Date();
+    document.getElementById("filtroDataHistorico").value = dataLocal(Date.now());
   </script>
 </body>
 </html>
