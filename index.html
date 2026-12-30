@@ -157,13 +157,13 @@ V-1
       const tipoExameBar = document.getElementById('tipoExame');
       tipoExameBar.classList.remove('azul', 'vermelho', 'preferencial');
       if(tipo === "Agendar") {
-        tipoExameBar.textContent = "EXAMES PARA AGENDAR";
+        tipoExameBar.textContent = "AGENDAMENTOS";
         tipoExameBar.classList.add('azul');
       } else if(tipo === "Agendados") {
-        tipoExameBar.textContent = "REALIZAR EXAMES";
+        tipoExameBar.textContent = "MARCADOS";
         tipoExameBar.classList.add('vermelho');
       } else if (tipo === "Preferencial") {
-        tipoExameBar.textContent = "PREFERENCIAL";
+        tipoExameBar.textContent = "PREFERENCIAL E DOCUMENTOS";
         tipoExameBar.classList.add('preferencial');
       } else {
         tipoExameBar.textContent = "---";
@@ -181,7 +181,10 @@ V-1
       let arr = Array.isArray(lista) ? lista.filter(Boolean) : Object.values(lista || {});
       arr.slice(-5).reverse().forEach(item => {
         const li = document.createElement('li');
-        const tipoLabel = item.tipo ? item.tipo : '';
+        const tipoLabel = item.tipo === "Agendar" ? "Agendamentos" :
+                          item.tipo === "Agendados" ? "Marcados" :
+                          item.tipo === "Preferencial" ? "Preferencial e Documentos" :
+                          (item.tipo || '');
         // mostra senha, tipo (se tiver) e guichê
         li.innerHTML = `<div class="senha">${item.senha}${tipoLabel ? `<div class="tipo">${tipoLabel}</div>` : ''}</div><div class="guiche">Guichê ${parseInt(item.guiche, 10)}</div>`;
         historico.appendChild(li);
@@ -226,11 +229,11 @@ V-1
       if (!("speechSynthesis" in window)) return;
       let texto = "";
       if (tipo === "Agendar") {
-        texto = `Exames para agendar, senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
+        texto = `Agendamentos, senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
       } else if (tipo === "Agendados") {
-        texto = `Realizar exames, senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
+        texto = `Marcados, senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
       } else if (tipo === "Preferencial") {
-        texto = `Preferencial, senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
+        texto = `Preferencial e Documentos, senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
       } else {
         texto = `Senha ${parseInt(senha, 10)}, guichê ${parseInt(guiche, 10)}`;
       }
